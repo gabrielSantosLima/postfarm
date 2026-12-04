@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postfarm — logo versions</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --text: #101418;
+      --muted: #5b6172;
+      --line: #dfe3ec;
+      --accent: #146b5a;
+      --paper: #f7f5f0;
+      --field: #146b5a;
+      --ripe: #e0a64b;
+      --mist: #d9e4df;
+      --ink: #101418;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f0e;
+        --surface: #121816;
+        --text: #eef1f7;
+        --muted: #9aa2b4;
+        --line: #2a3140;
+        --accent: #5fd3b4;
+        --paper: #f7f5f0;
+        --field: #5fd3b4;
+        --ripe: #f0be72;
+        --mist: #3a4a45;
+        --ink: #f2efe8;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 1180px; margin: 0 auto; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin: 0 0 4px; font-size: 1.8rem; }
+    h2 { margin: 40px 0 10px; font-size: 1.1rem; letter-spacing: .02em; }
+    .lede { margin: 0 0 8px; color: var(--muted); max-width: 72ch; }
+    .notice {
+      margin: 18px 0 28px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .compare { width: 100%; border-collapse: collapse; margin-bottom: 32px; font-size: .9rem; }
+    .compare th, .compare td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .compare th { color: var(--muted); font-weight: 600; }
+    .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card h3 { margin: 0; font-size: 1.1rem; }
+    .tag { color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .note { margin: 4px 0 14px; color: var(--muted); font-size: .85rem; }
+    .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .surface { display: grid; place-items: center; min-height: 170px; border: 1px solid var(--line); border-radius: 10px; }
+    .surface.light { background: #ffffff; }
+    .surface.dark { background: #0b0f0e; }
+    .surface svg { width: 112px; height: 112px; }
+    .sizes { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin: 4px 0 16px; color: var(--muted); font-size: .75rem; }
+    .sizes figure { margin: 0; text-align: center; }
+    .sizes svg { display: block; margin: 0 auto 4px; }
+    .palette { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 14px; padding: 0; list-style: none; }
+    .palette li { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); }
+    .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .85rem; }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    .risk { color: #b42318; }
+    .small { font-size: .8rem; color: var(--muted); }
+    .palette-global { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0 0 10px; padding: 0; list-style: none; }
+    .palette-global li { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+    .approved { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 12px; }
+    .variant { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+    .variant .surface { min-height: 120px; margin-bottom: 8px; }
+    .variant .surface svg { width: 84px; height: 84px; }
+    .variant .surface.light { color: #101418; }
+    .variant .surface.dark { color: #f2efe8; }
+    .variant code { display: block; font-size: .72rem; color: var(--muted); overflow-wrap: anywhere; }
+
+    /* Per-version palette, light surfaces */
+    .v1 { --m1: #146b5a; --m2: #e0a64b; --m3: #d9e4df; --m-ink: #101418; }
+    .v2 { --m1: #146b5a; --m2: #e0a64b; --m3: #f7f5f0; --m-ink: #101418; }
+    .v3 { --m1: #146b5a; --m2: #e0a64b; --m3: #d9e4df; --m-ink: #101418; }
+    .v4 { --m1: #146b5a; --m2: #f7f5f0; --m3: #d9e4df; --m-ink: #101418; }
+    .v5 { --m1: #146b5a; --m2: #e0a64b; --m3: #f7f5f0; --m-ink: #101418; }
+
+    /* Per-version palette, dark surfaces */
+    .v1 .surface.dark { --m1: #5fd3b4; --m2: #f0be72; --m3: #3a4a45; --m-ink: #f2efe8; }
+    .v2 .surface.dark { --m1: #5fd3b4; --m2: #f0be72; --m3: #0b0f0e; --m-ink: #f2efe8; }
+    .v3 .surface.dark { --m1: #5fd3b4; --m2: #f0be72; --m3: #3a4a45; --m-ink: #f2efe8; }
+    .v4 .surface.dark { --m1: #5fd3b4; --m2: #0b0f0e; --m3: #3a4a45; --m-ink: #f2efe8; }
+    .v5 .surface.dark { --m1: #5fd3b4; --m2: #f0be72; --m3: #0b0f0e; --m-ink: #f2efe8; }
+
+    @media (prefers-color-scheme: dark) {
+      .risk { color: #ff9c8f; }
+      .v5 { --m-ink: #f2efe8; }
+      .v5 .surface.light { --m-ink: #101418; }
+    }
+    @media (max-width: 420px) {
+      body { padding: 24px 14px 48px; }
+      .grid { grid-template-columns: 1fr; }
+      .surface svg { width: 92px; height: 92px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Postfarm — logo versions</h1>
+    <p class="lede">
+      Five concept directions for a minimal mark aimed at LinkedIn creators and marketers.
+      The product is a web app for creating presentations for LinkedIn posts.
+    </p>
+    <p class="notice">
+      V3 <strong>Carousel Arc</strong> is approved and built under <code>assets/</code>.
+      The other four directions remain concept sketches. The optional wordmark
+      lockup has not been generated yet.
+    </p>
+    <p class="small">
+      Direction blend: <strong>Slide Stack</strong> for the carousel idea and
+      <strong>Negative-Space Advance</strong> for the tiny-size anchor, extended
+      across a monogram, an arc and a wordmark lockup.
+    </p>
+
+    <h2>Approved: V3 — Carousel Arc</h2>
+    <p class="small">
+      Final variants: <code>assets/logo.svg</code>,
+      <code>assets/logo-dark.svg</code>, <code>assets/logo-mono.svg</code> and
+      <code>assets/favicon.svg</code>.
+    </p>
+    <section class="approved" aria-label="Approved V3 logo variants">
+      <div class="variant">
+        <span class="tag">Primary</span>
+        <div class="surface light">
+          <svg viewBox="0 0 64 64" role="img" aria-label="Postfarm primary logo">
+            <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g>
+            <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g>
+            <rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/>
+            <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#F7F5F0"/>
+            <circle cx="32" cy="7" r="2.5" fill="#E0A64B"/>
+          </svg>
+        </div>
+        <code>assets/logo.svg</code>
+      </div>
+      <div class="variant">
+        <span class="tag">Dark</span>
+        <div class="surface dark">
+          <svg viewBox="0 0 64 64" role="img" aria-label="Postfarm dark logo">
+            <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#3A4A45"/></g>
+            <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#F0BE72"/></g>
+            <rect x="21" y="13" width="22" height="32" rx="4" fill="#5FD3B4"/>
+            <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#0B0F0E"/>
+            <circle cx="32" cy="7" r="2.5" fill="#F0BE72"/>
+          </svg>
+        </div>
+        <code>assets/logo-dark.svg</code>
+      </div>
+      <div class="variant">
+        <span class="tag">Mono</span>
+        <div class="surface light">
+          <svg viewBox="0 0 64 64" role="img" aria-label="Postfarm monochrome logo on light">
+            <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="currentColor" fill-opacity=".45"/></g>
+            <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="currentColor" fill-opacity=".7"/></g>
+            <rect x="21" y="13" width="22" height="32" rx="4" fill="currentColor"/>
+            <circle cx="32" cy="7" r="2.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="surface dark">
+          <svg viewBox="0 0 64 64" role="img" aria-label="Postfarm monochrome logo on dark">
+            <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="currentColor" fill-opacity=".45"/></g>
+            <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="currentColor" fill-opacity=".7"/></g>
+            <rect x="21" y="13" width="22" height="32" rx="4" fill="currentColor"/>
+            <circle cx="32" cy="7" r="2.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <code>assets/logo-mono.svg</code>
+      </div>
+      <div class="variant">
+        <span class="tag">Favicon</span>
+        <div class="surface light">
+          <svg viewBox="0 0 64 64" role="img" aria-label="Postfarm favicon on light">
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/>
+            <g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g>
+            <g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g>
+            <rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/>
+            <rect x="28" y="23" width="8" height="2.5" rx="1.25" fill="#146B5A"/>
+          </svg>
+        </div>
+        <div class="surface dark">
+          <svg viewBox="0 0 64 64" role="img" aria-label="Postfarm favicon on dark">
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/>
+            <g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g>
+            <g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g>
+            <rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/>
+            <rect x="28" y="23" width="8" height="2.5" rx="1.25" fill="#146B5A"/>
+          </svg>
+        </div>
+        <code>assets/favicon.svg</code>
+      </div>
+    </section>
+
+    <div class="sizes" aria-label="Final primary logo size test">
+      <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g><g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g><rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/></svg><figcaption>16</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g><g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g><rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/></svg><figcaption>24</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g><g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g><rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/></svg><figcaption>32</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g><g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g><rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/></svg><figcaption>64</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true"><g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g><g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g><rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/><rect x="27" y="20" width="10" height="3" rx="1.5" fill="#F7F5F0"/><circle cx="32" cy="7" r="2.5" fill="#E0A64B"/></svg><figcaption>200</figcaption></figure>
+    </div>
+    <div class="sizes" aria-label="Favicon size test">
+      <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/><g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g><g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g><rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/></svg><figcaption>16</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/><g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g><g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g><rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/></svg><figcaption>24</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/><g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g><g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g><rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/></svg><figcaption>32</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/><g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g><g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g><rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/><rect x="28" y="23" width="8" height="2.5" rx="1.25" fill="#146B5A"/></svg><figcaption>64</figcaption></figure>
+      <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#146B5A"/><g transform="rotate(-16 32 36)"><rect x="10" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".65"/></g><g transform="rotate(16 32 36)"><rect x="42" y="22" width="12" height="20" rx="3" fill="#F7F5F0" fill-opacity=".85"/></g><rect x="23" y="16" width="18" height="32" rx="4" fill="#F7F5F0"/><rect x="28" y="23" width="8" height="2.5" rx="1.25" fill="#146B5A"/></svg><figcaption>200</figcaption></figure>
+    </div>
+
+    <h2>Quick comparison</h2>
+    <table class="compare">
+      <thead>
+        <tr><th>Version</th><th>Name</th><th>Concept</th><th>Geometry</th><th>Type</th><th>Risk</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>V1</td><td>Slide Stack</td>
+          <td>Three slides fanned in sequence.</td>
+          <td>64 grid; 30×36 cards, 8 px offsets, 5 px radii.</td>
+          <td>Symbol only.</td>
+          <td>Can read as a generic layers/stack icon.</td>
+        </tr>
+        <tr>
+          <td>V2</td><td>Post P</td>
+          <td>A geometric P whose bowl holds a slide.</td>
+          <td>8 px stem, 8 px bowl stroke, 10 px radius.</td>
+          <td>Monogram, symbol only.</td>
+          <td>Letter marks are common in app icons.</td>
+        </tr>
+        <tr>
+          <td>V3</td><td>Carousel Arc</td>
+          <td>A deck fanned along a shallow arc.</td>
+          <td>Three 20×28 cards, ±16° rotation, shared center.</td>
+          <td>Symbol only.</td>
+          <td>Overlap and rotation soften at 16 px.</td>
+        </tr>
+        <tr>
+          <td>V4</td><td>Advance Tile</td>
+          <td>A solid tile with a forward cut in negative space.</td>
+          <td>48 px tile, 12 px radius, single chevron cutout.</td>
+          <td>Symbol only.</td>
+          <td>The forward/play metaphor is crowded.</td>
+        </tr>
+        <tr>
+          <td>V5</td><td>Postfarm Lockup</td>
+          <td>The wordmark is the hero, with a slide as the “o”.</td>
+          <td>Stacked two-line lockup; 20 px letterforms in a 64 grid.</td>
+          <td>Bold humanist sans; final lettering must be outlined.</td>
+          <td>Unreadable at 16 px; suffix is lost.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Shared palette</h2>
+    <ul class="palette-global">
+      <li><span class="swatch" style="background:#101418"></span>#101418 Ink</li>
+      <li><span class="swatch" style="background:#146b5a"></span>#146B5A Field (primary)</li>
+      <li><span class="swatch" style="background:#e0a64b"></span>#E0A64B Ripe (accent)</li>
+      <li><span class="swatch" style="background:#d9e4df"></span>#D9E4DF Mist (support)</li>
+      <li><span class="swatch" style="background:#f7f5f0"></span>#F7F5F0 Paper</li>
+    </ul>
+
+    <section class="grid" aria-label="Five logo concepts">
+      <article class="card v1">
+        <span class="tag">V1</span>
+        <h3>Slide Stack</h3>
+        <p class="note">Concept sketch, not final artwork.</p>
+        <div class="stage">
+          <div class="surface light">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V1 Slide Stack on a light background">
+              <rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/>
+              <rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/>
+              <rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/>
+              <rect x="31" y="15" width="13" height="4" rx="2" fill="#ffffff" opacity=".82"/>
+            </svg>
+          </div>
+          <div class="surface dark">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V1 Slide Stack on a dark background">
+              <rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/>
+              <rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/>
+              <rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/>
+              <rect x="31" y="15" width="13" height="4" rx="2" fill="#0b0f0e" opacity=".7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="sizes" aria-label="V1 size test">
+          <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/><rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/><rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/></svg><figcaption>16</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/><rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/><rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/><rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/><rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/><rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/><rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/></svg><figcaption>64</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true"><rect x="8" y="15" width="30" height="36" rx="5" fill="var(--m3)"/><rect x="16" y="11" width="30" height="36" rx="5" fill="var(--m2)"/><rect x="24" y="7" width="30" height="36" rx="5" fill="var(--m1)"/></svg><figcaption>200</figcaption></figure>
+        </div>
+        <ul class="palette">
+          <li><span class="swatch" style="background:#146b5a"></span>#146B5A Field</li>
+          <li><span class="swatch" style="background:#e0a64b"></span>#E0A64B Ripe</li>
+          <li><span class="swatch" style="background:#d9e4df"></span>#D9E4DF Mist</li>
+        </ul>
+        <dl>
+          <dt>Concept</dt><dd>A short fan of three slides, read left to right as a carousel.</dd>
+          <dt>Geometry</dt><dd>30×36 rounded cards, 8 px diagonal offsets, 5 px radii.</dd>
+          <dt>Type</dt><dd>Symbol only; pairs with a separate wordmark.</dd>
+          <dt>Small size</dt><dd>The three plate edges stay visible at 16 px; the card detail drops.</dd>
+          <dt>Risk</dt><dd class="risk">May resemble a generic stack/layers icon without the slide detail.</dd>
+        </dl>
+      </article>
+
+      <article class="card v2">
+        <span class="tag">V2</span>
+        <h3>Post P</h3>
+        <p class="note">Concept sketch, not final artwork.</p>
+        <div class="stage">
+          <div class="surface light">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V2 Post P on a light background">
+              <rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/>
+              <path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/>
+              <rect x="35" y="23" width="8" height="7" rx="1.5" fill="var(--m2)"/>
+            </svg>
+          </div>
+          <div class="surface dark">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V2 Post P on a dark background">
+              <rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/>
+              <path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/>
+              <rect x="35" y="23" width="8" height="7" rx="1.5" fill="var(--m2)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="sizes" aria-label="V2 size test">
+          <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/><path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/></svg><figcaption>16</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/><path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/><path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/><path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/></svg><figcaption>64</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true"><rect x="20" y="10" width="8" height="44" rx="2" fill="var(--m1)"/><path d="M28 14h12a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H28" fill="none" stroke="var(--m1)" stroke-width="8" stroke-linecap="round"/></svg><figcaption>200</figcaption></figure>
+        </div>
+        <ul class="palette">
+          <li><span class="swatch" style="background:#146b5a"></span>#146B5A Field</li>
+          <li><span class="swatch" style="background:#e0a64b"></span>#E0A64B Ripe</li>
+        </ul>
+        <dl>
+          <dt>Concept</dt><dd>The initial “P” doubles as a slide frame with a small content mark.</dd>
+          <dt>Geometry</dt><dd>8 px stem, 8 px bowl stroke, 10 px outer radius.</dd>
+          <dt>Type</dt><dd>Monogram; pairs with a plain wordmark.</dd>
+          <dt>Small size</dt><dd>Strong at 16 px; the amber detail becomes a dot.</dd>
+          <dt>Risk</dt><dd class="risk">Letterform icons are common; the slide detail must carry the difference.</dd>
+        </dl>
+      </article>
+
+      <article class="card v3">
+        <span class="tag">V3</span>
+        <h3>Carousel Arc</h3>
+        <p class="note">Concept sketch, not final artwork.</p>
+        <div class="stage">
+          <div class="surface light">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V3 Carousel Arc on a light background">
+              <g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g>
+              <g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g>
+              <rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/>
+              <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#ffffff" opacity=".82"/>
+              <circle cx="32" cy="8" r="2.5" fill="var(--m2)"/>
+            </svg>
+          </div>
+          <div class="surface dark">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V3 Carousel Arc on a dark background">
+              <g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g>
+              <g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g>
+              <rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/>
+              <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#0b0f0e" opacity=".7"/>
+              <circle cx="32" cy="8" r="2.5" fill="var(--m2)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="sizes" aria-label="V3 size test">
+          <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g><g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g><rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/></svg><figcaption>16</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g><g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g><rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g><g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g><rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g><g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g><rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/></svg><figcaption>64</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true"><g transform="rotate(-16 32 36)"><rect x="6" y="20" width="20" height="28" rx="4" fill="var(--m3)"/></g><g transform="rotate(16 32 36)"><rect x="38" y="20" width="20" height="28" rx="4" fill="var(--m2)"/></g><rect x="22" y="14" width="20" height="28" rx="4" fill="var(--m1)"/></svg><figcaption>200</figcaption></figure>
+        </div>
+        <ul class="palette">
+          <li><span class="swatch" style="background:#146b5a"></span>#146B5A Field</li>
+          <li><span class="swatch" style="background:#e0a64b"></span>#E0A64B Ripe</li>
+          <li><span class="swatch" style="background:#d9e4df"></span>#D9E4DF Mist</li>
+        </ul>
+        <dl>
+          <dt>Concept</dt><dd>A deck caught mid-swipe, with the current slide centered and forward.</dd>
+          <dt>Geometry</dt><dd>Three 20×28 cards rotated ±16° around a shared center.</dd>
+          <dt>Type</dt><dd>Symbol only; best with a light wordmark.</dd>
+          <dt>Small size</dt><dd>The fan survives at 24 px; at 16 px the side cards merge.</dd>
+          <dt>Risk</dt><dd class="risk">Rotation and gaps can turn into a blob at favicon sizes.</dd>
+        </dl>
+      </article>
+
+      <article class="card v4">
+        <span class="tag">V4</span>
+        <h3>Advance Tile</h3>
+        <p class="note">Concept sketch, not final artwork.</p>
+        <div class="stage">
+          <div class="surface light">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V4 Advance Tile on a light background">
+              <path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/>
+            </svg>
+          </div>
+          <div class="surface dark">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V4 Advance Tile on a dark background">
+              <path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="sizes" aria-label="V4 size test">
+          <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/></svg><figcaption>16</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/></svg><figcaption>64</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true"><path fill="var(--m1)" fill-rule="evenodd" d="M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8Zm8 14h8l8 10-8 10h-8l8-10-8-10Z"/></svg><figcaption>200</figcaption></figure>
+        </div>
+        <ul class="palette">
+          <li><span class="swatch" style="background:#146b5a"></span>#146B5A Field</li>
+          <li><span class="swatch" style="background:#f7f5f0"></span>#F7F5F0 Paper (negative)</li>
+        </ul>
+        <dl>
+          <dt>Concept</dt><dd>A solid tile with a forward cut, like a slide being pushed into view.</dd>
+          <dt>Geometry</dt><dd>48 px tile, 12 px radius, one chevron cutout on a 4 px grid.</dd>
+          <dt>Type</dt><dd>Symbol only; the strongest favicon candidate.</dd>
+          <dt>Small size</dt><dd>Holds at 16 px because the silhouette is one shape.</dd>
+          <dt>Risk</dt><dd class="risk">The forward/play metaphor is crowded; it may read as a media control.</dd>
+        </dl>
+      </article>
+
+      <article class="card v5">
+        <span class="tag">V5</span>
+        <h3>Postfarm Lockup</h3>
+        <p class="note">Concept sketch, not final artwork.</p>
+        <div class="stage">
+          <div class="surface light">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V5 Postfarm lockup on a light background" font-family="system-ui, sans-serif">
+              <text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text>
+              <rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/>
+              <rect x="25" y="19" width="5" height="5" rx="1" fill="var(--m2)"/>
+              <text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text>
+              <text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text>
+            </svg>
+          </div>
+          <div class="surface dark">
+            <svg viewBox="0 0 64 64" role="img" aria-label="V5 Postfarm lockup on a dark background" font-family="system-ui, sans-serif">
+              <text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text>
+              <rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/>
+              <rect x="25" y="19" width="5" height="5" rx="1" fill="var(--m2)"/>
+              <text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text>
+              <text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text>
+            </svg>
+          </div>
+        </div>
+        <div class="sizes" aria-label="V5 size test">
+          <figure><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" font-family="system-ui, sans-serif"><text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text><rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/><text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text><text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text></svg><figcaption>16</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" font-family="system-ui, sans-serif"><text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text><rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/><text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text><text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text></svg><figcaption>24</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" font-family="system-ui, sans-serif"><text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text><rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/><text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text><text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text></svg><figcaption>32</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" font-family="system-ui, sans-serif"><text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text><rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/><text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text><text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text></svg><figcaption>64</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" width="200" height="200" aria-hidden="true" font-family="system-ui, sans-serif"><text x="7" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">p</text><rect x="20" y="14" width="15" height="15" rx="3" fill="none" stroke="var(--m1)" stroke-width="3"/><text x="39" y="30" font-size="20" font-weight="700" fill="var(--m-ink)">st</text><text x="7" y="54" font-size="20" font-weight="700" letter-spacing="-0.6" fill="var(--m-ink)">farm</text></svg><figcaption>200</figcaption></figure>
+        </div>
+        <ul class="palette">
+          <li><span class="swatch" style="background:#101418"></span>#101418 Ink</li>
+          <li><span class="swatch" style="background:#146b5a"></span>#146B5A Field</li>
+          <li><span class="swatch" style="background:#e0a64b"></span>#E0A64B Ripe</li>
+        </ul>
+        <dl>
+          <dt>Concept</dt><dd>The name is the mark; the “o” in “post” becomes a framed slide.</dd>
+          <dt>Geometry</dt><dd>Stacked two-line lockup, 20 px letterforms inside a 64 grid.</dd>
+          <dt>Type</dt><dd>Bold humanist sans; final lettering must be custom-outlined paths.</dd>
+          <dt>Small size</dt><dd>Works at 64 px and above; the suffix disappears below 32 px.</dd>
+          <dt>Risk</dt><dd class="risk">Unreadable at 16 px; needs a separate compact mark for favicons.</dd>
+        </dl>
+      </article>
+    </section>
+
+    <h2>How to choose</h2>
+    <p class="small">
+      V4 is the safest favicon anchor. V1 and V3 communicate “carousel” most
+      directly. V2 is the most ownable letterform. V5 is the most editorial, but
+      it cannot serve as the only mark.
+    </p>
+  </main>
+</body>
+</html>

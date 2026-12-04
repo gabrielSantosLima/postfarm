@@ -1,0 +1,7 @@
+
+# Local-only files (harness)
+PLAN.md
+NOTES.md
+.env
+dist/
+node_modules/

@@ -1,0 +1,68 @@
+{
+  "harness": {
+    "version": 2,
+    "commit": "ce18f986734c1e1f6a451da72077cee419a6b20f"
+  },
+  "project": {
+    "name": "Postfarm",
+    "slug": "postfarm",
+    "description": "A web application for creating presentations for LinkedIn posts.",
+    "type": "web",
+    "license": "MIT",
+    "owner": "gabrielSantosLima",
+    "repo": "gabrielSantosLima/postfarm"
+  },
+  "git": {
+    "commitAutonomy": "commit-and-push-when-asked",
+    "defaultBranch": "main"
+  },
+  "quality": {
+    "checks": [],
+    "ciDepth": "release-only",
+    "os": [
+      "ubuntu-latest"
+    ]
+  },
+  "version": {
+    "source": "tags"
+  },
+  "release": {
+    "trigger": "workflow_dispatch",
+    "notesLanguage": "en",
+    "sections": [
+      "features",
+      "fixes",
+      "chores",
+      "other",
+      "known-issues"
+    ],
+    "attachArtifacts": false
+  },
+  "deploy": {
+    "target": "none",
+    "trigger": "on-push",
+    "artifact": "dist"
+  },
+  "skills": [
+    "commit-and-push",
+    "release-summary",
+    "release-cut",
+    "github-pages"
+  ],
+  "skillsSource": {
+    "mode": "copy",
+    "path": ".agents"
+  },
+  "hygiene": {
+    "pullRequestTemplate": true,
+    "codeowners": true,
+    "codeownersOwner": "@gabrielSantosLima"
+  },
+  "ignore": [
+    "PLAN.md",
+    "NOTES.md",
+    ".env",
+    "dist/",
+    "node_modules/"
+  ]
+}
