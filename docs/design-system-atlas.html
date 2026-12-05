@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postfarm — Proposal B · Atlas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101a1c;
+      --field: #0e6b5a;
+      --ripe: #d1933a;
+      --mist: #d9e4df;
+      --paper: #f7f5f0;
+      --night: #0b1113;
+      --data: #1f5c6b;
+
+      --bg: #eef2f1;
+      --surface: #ffffff;
+      --surface-2: #f7f9f8;
+      --surface-3: #e9efed;
+      --text: #101a1c;
+      --muted: #5b6b6a;
+      --subtle: #788784;
+      --border: #d5dedc;
+      --border-strong: #b9c7c4;
+      --accent: #0e6b5a;
+      --accent-hover: #0a5648;
+      --accent-soft: #e0efeb;
+      --on-accent: #ffffff;
+      --danger: #b42318;
+      --warning: #9a641c;
+      --focus: #1f7d6b;
+
+      --font-ui: "IBM Plex Sans", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+
+      --r: 3px;
+      --r-sm: 2px;
+      --shadow: 0 1px 0 rgba(16, 26, 28, .04), 0 6px 18px rgba(16, 26, 28, .05);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(16, 26, 28, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 26, 28, .035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text);
+      font: 15px/1.5 var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :where(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 22px; }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { height: 56px; display: flex; align-items: center; gap: 18px; }
+    .logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+    .logo svg { width: 26px; height: 26px; }
+    .logo small { color: var(--muted); font-family: var(--font-mono); font-size: .65rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+    .nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+    .nav a { padding: 5px 8px; color: var(--muted); text-decoration: none; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .02em; border-radius: var(--r-sm); white-space: nowrap; }
+    .nav a:hover { color: var(--text); background: var(--surface-3); }
+    .chip { border: 1px solid var(--border-strong); background: var(--surface); padding: 3px 7px; font-family: var(--font-mono); font-size: .62rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+    .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 34px; align-items: center; padding: 52px 0 36px; }
+    .eyebrow { margin: 0 0 10px; color: var(--accent); font-family: var(--font-mono); font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .hero h1 { margin: 0; font-size: clamp(2.35rem, 4.1vw, 3.65rem); line-height: .99; letter-spacing: -.055em; max-width: 13ch; }
+    .lede { margin: 16px 0 0; max-width: 55ch; color: var(--muted); font-size: 1rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; align-items: center; }
+
+    .spec-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); box-shadow: var(--shadow); }
+    .spec-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .spec-body { padding: 12px; display: grid; gap: 8px; }
+    .spec-row { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 7px; border-bottom: 1px dashed var(--border); font-family: var(--font-mono); font-size: .7rem; }
+    .spec-row span:last-child { color: var(--muted); }
+    .spec-swatches { display: flex; gap: 5px; margin-top: 4px; }
+    .spec-swatches i { width: 22px; height: 22px; border: 1px solid var(--border); }
+    .spec-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .spec-mini div { border: 1px solid var(--border); padding: 8px; background: var(--surface-2); font-family: var(--font-mono); font-size: .6rem; color: var(--muted); }
+    .spec-mini strong { display: block; color: var(--text); font-size: .8rem; }
+
+    .section { padding: 32px 0; border-top: 1px solid var(--border); scroll-margin-top: 70px; }
+    .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .sec-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.03em; }
+    .sec-head p { margin: 4px 0 0; color: var(--muted); font-size: .88rem; max-width: 70ch; }
+    .sec-num { color: var(--muted); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 15px; }
+    .panel h3 { margin: 0 0 3px; font-size: .9rem; letter-spacing: -.01em; }
+    .panel p { margin: 0 0 12px; color: var(--muted); font-size: .78rem; }
+    .label { display: block; margin-bottom: 5px; color: var(--muted); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .swatch { border: 1px solid var(--border); }
+    .swatch i { display: block; height: 46px; }
+    .swatch span { display: block; padding: 5px 6px; font-family: var(--font-mono); font-size: .6rem; color: var(--muted); }
+    .swatch strong { display: block; color: var(--text); font-family: var(--font-ui); font-size: .7rem; }
+
+    .tokens { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .66rem; }
+    .tokens th, .tokens td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    .tokens th { color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+    .tokens td:first-child { color: var(--accent); }
+
+    .type-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    .type-row:last-child { border-bottom: 0; }
+    .type-meta { color: var(--muted); font-family: var(--font-mono); font-size: .6rem; white-space: nowrap; }
+    .t-display { font-size: 2.1rem; line-height: 1; letter-spacing: -.055em; font-weight: 800; }
+    .t-h1 { font-size: 1.6rem; line-height: 1.05; letter-spacing: -.04em; font-weight: 800; }
+    .t-h2 { font-size: 1.15rem; font-weight: 700; }
+    .t-body { font-size: .88rem; }
+    .t-small { font-size: .74rem; color: var(--muted); }
+
+    .bars { display: grid; gap: 5px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: .6rem; color: var(--muted); }
+    .bar-row i { height: 7px; background: var(--accent-soft); border: 1px solid rgba(14, 107, 90, .18); }
+    .radii { display: flex; gap: 8px; align-items: end; margin-top: 8px; }
+    .radii i { width: 30px; height: 30px; background: var(--surface-3); border: 1px solid var(--border-strong); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 11px; border: 1px solid transparent; border-radius: var(--r-sm); font-size: .76rem; font-weight: 700; transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease); }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-ghost { background: transparent; color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-3); }
+    .btn-danger { background: transparent; border-color: rgba(180, 35, 24, .28); color: var(--danger); }
+    .btn-icon { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--muted); }
+    .btn-icon:hover { background: var(--surface-3); color: var(--text); }
+    .btn-icon svg { width: 15px; height: 15px; }
+
+    .input, .select { width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: .76rem; }
+    .input:focus, .select:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+    .tabs { display: flex; gap: 1px; border-bottom: 1px solid var(--border); }
+    .tab { padding: 6px 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-family: var(--font-mono); font-size: .64rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .switch { position: relative; width: 34px; height: 20px; border: 0; border-radius: 999px; background: var(--border-strong); padding: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 140ms var(--ease); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(14px); }
+    .control { display: flex; align-items: center; gap: 7px; color: var(--muted); font-family: var(--font-mono); font-size: .64rem; }
+    .slider { width: 140px; accent-color: var(--accent); }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-family: var(--font-mono); font-size: .58rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .badge-accent { border-color: rgba(14, 107, 90, .2); background: var(--accent-soft); color: var(--accent); }
+    .toast { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); background: var(--surface); color: var(--text); font-family: var(--font-mono); font-size: .66rem; }
+
+    /* Theme picker */
+    .theme-picker { position: relative; }
+    .theme-trigger {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+      min-height: 32px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: left;
+    }
+    .theme-trigger:hover { border-color: var(--border-strong); background: var(--surface); }
+    .theme-trigger[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .theme-trigger-stack { display: flex; align-items: center; }
+    .theme-trigger-stack i { width: 11px; height: 15px; margin-left: -4px; border: 1px solid var(--border); background: var(--surface-3); }
+    .theme-trigger-stack i:first-child { margin-left: 0; }
+    .theme-trigger-text { display: grid; min-width: 0; }
+    .theme-trigger-text strong { font-size: .66rem; font-weight: 700; }
+    .theme-trigger-text small { color: var(--muted); font-family: var(--font-mono); font-size: .52rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .theme-trigger svg { width: 12px; height: 12px; color: var(--muted); }
+    .theme-popover {
+      position: fixed;
+      z-index: 100;
+      width: 300px;
+      max-height: 360px;
+      overflow: auto;
+      padding: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      box-shadow: 0 10px 28px rgba(16, 26, 28, .12);
+    }
+    .theme-popover[hidden] { display: none; }
+    .theme-popover-head { display: flex; justify-content: space-between; gap: 8px; padding: 3px 5px 6px; color: var(--muted); font-family: var(--font-mono); font-size: .54rem; letter-spacing: .08em; text-transform: uppercase; }
+    .theme-option { width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 5px; border: 1px solid transparent; background: transparent; color: var(--text); text-align: left; }
+    .theme-option:hover, .theme-option:focus-visible { background: var(--surface-3); outline: 0; }
+    .theme-option[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .theme-option-preview { width: 36px; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--border); background: var(--s-bg); }
+    .theme-option-preview .mini-slide { width: 100%; height: 100%; aspect-ratio: auto; padding: 3px; border: 0; }
+    .theme-option-preview .mini-kicker { font-size: 2.5px; }
+    .theme-option-preview .mini-title { font-size: 5px; }
+    .theme-option-preview .mini-pill { min-height: 4px; font-size: 2.5px; padding: 0 2px; }
+    .theme-option-preview .mini-page { font-size: 2.5px; }
+    .theme-option-text { display: grid; min-width: 0; }
+    .theme-option-text strong { font-size: .68rem; }
+    .theme-option-text small { color: var(--muted); font-family: var(--font-mono); font-size: .52rem; line-height: 1.3; }
+    .theme-option-swatches { display: flex; gap: 3px; margin-top: 2px; }
+    .theme-option-swatches i { width: 8px; height: 8px; border: 1px solid var(--border); }
+    .theme-option-check { width: 12px; height: 12px; color: var(--accent); opacity: 0; }
+    .theme-option[aria-selected="true"] .theme-option-check { opacity: 1; }
+    .theme-popover-foot { margin-top: 4px; padding: 6px 5px 1px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: .52rem; }
+
+    /* Editor shell */
+    .editor { border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+    .editor-top { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--border); }
+    .editor-title { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: .78rem; font-weight: 700; }
+    .editor-title span { color: var(--muted); font-family: var(--font-mono); font-size: .58rem; font-weight: 500; }
+    .spacer { flex: 1; }
+    .toolbar-actions { display: flex; align-items: center; gap: 4px; }
+    .editor-grid { display: grid; grid-template-columns: 142px minmax(0, 1fr) 232px; min-height: 610px; }
+    .rail { border-right: 1px solid var(--border); background: var(--surface-2); padding: 8px; overflow: auto; }
+    .rail-head { display: flex; align-items: center; justify-content: space-between; padding: 1px 1px 7px; color: var(--muted); font-family: var(--font-mono); font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; }
+    .thumb { width: 100%; display: grid; gap: 3px; margin-bottom: 5px; padding: 4px; border: 1px solid transparent; background: transparent; text-align: left; }
+    .thumb[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .thumb .mini-slide { width: 100%; }
+    .thumb-index { color: var(--muted); font-family: var(--font-mono); font-size: .54rem; }
+
+    .stage-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .ruler { height: 20px; border-bottom: 1px solid var(--border); background: var(--surface-2) repeating-linear-gradient(90deg, transparent 0 23px, var(--border) 23px 24px); position: relative; }
+    .ruler::after { content: "0       240       480       720       960       1200"; position: absolute; left: 8px; top: 3px; color: var(--muted); font-family: var(--font-mono); font-size: .45rem; letter-spacing: .12em; }
+    .stage { flex: 1; display: grid; place-items: center; padding: 20px; background-color: var(--surface); background-image: linear-gradient(rgba(16, 26, 28, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 26, 28, .035) 1px, transparent 1px); background-size: 20px 20px; position: relative; min-height: 0; }
+    .stage::before, .stage::after { content: ""; position: absolute; background: var(--border-strong); }
+    .stage::before { left: 50%; top: 0; bottom: 0; width: 1px; opacity: .55; }
+    .stage::after { top: 50%; left: 0; right: 0; height: 1px; opacity: .55; }
+    .stage-label { position: absolute; left: 8px; bottom: 8px; color: var(--muted); font-family: var(--font-mono); font-size: .5rem; letter-spacing: .05em; }
+    .stage-label-right { position: absolute; right: 8px; bottom: 8px; color: var(--muted); font-family: var(--font-mono); font-size: .5rem; letter-spacing: .05em; }
+    .stage-footer { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: .56rem; }
+
+    .slide {
+      width: min(330px, 100%);
+      aspect-ratio: 4 / 5;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--s-bg);
+      color: var(--s-text);
+      border-radius: 0;
+      box-shadow: 0 0 0 1px rgba(16, 26, 28, .1), 0 14px 30px rgba(16, 26, 28, .08);
+      overflow: hidden;
+      position: relative;
+    }
+    .slide-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .slide-kicker { color: var(--s-accent); font-family: var(--font-mono); font-size: .52rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+    .slide-mark { width: 22px; height: 22px; flex: none; }
+    .slide-title { margin: 0; font-size: 27px; line-height: 1.03; letter-spacing: -.055em; font-weight: 800; text-wrap: balance; }
+    .slide-sub { margin: 8px 0 0; max-width: 27ch; color: var(--s-muted); font-size: .64rem; line-height: 1.45; }
+    .slide-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .slide-pill { display: inline-flex; align-items: center; min-height: 17px; padding: 0 6px; background: var(--s-accent); color: var(--s-bg); font-family: var(--font-mono); font-size: .48rem; font-weight: 700; letter-spacing: .04em; }
+    .slide-page { color: var(--s-muted); font-family: var(--font-mono); font-size: .48rem; }
+    .slide-rule { width: 34px; height: 2px; background: var(--s-accent-2); margin-top: 10px; }
+
+    .inspector { border-left: 1px solid var(--border); background: var(--surface); padding: 9px 10px; overflow: auto; }
+    .inspector .tabs { margin: 0 -10px 7px; padding: 0 10px; }
+    .insp-section { padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .insp-section:last-child { border-bottom: 0; }
+    .insp-title { margin: 0 0 6px; color: var(--muted); font-family: var(--font-mono); font-size: .56rem; letter-spacing: .09em; text-transform: uppercase; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .mini-input { height: 27px; width: 100%; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font-family: var(--font-mono); font-size: .62rem; }
+    .swatch-row { display: flex; gap: 5px; }
+    .swatch-dot { width: 21px; height: 21px; border: 1px solid var(--border); }
+    .status { height: 27px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: .54rem; }
+
+    /* Shared deck themes */
+    .theme-field-notes { --s-bg: #f7f5f0; --s-text: #101a1c; --s-muted: #5b6b6a; --s-accent: #0e6b5a; --s-accent-2: #d1933a; --s-border: #d5dedc; --s-display: var(--font-ui); }
+    .theme-ripe { --s-bg: #f0c77e; --s-text: #101a1c; --s-muted: #5b421f; --s-accent: #0e6b5a; --s-accent-2: #7a4b12; --s-border: #d3a64e; --s-display: var(--font-ui); }
+    .theme-mint { --s-bg: #d9e4df; --s-text: #101a1c; --s-muted: #4f5f58; --s-accent: #0e6b5a; --s-accent-2: #d1933a; --s-border: #b9ccc4; --s-display: var(--font-ui); background-image: linear-gradient(var(--s-border) 1px, transparent 1px), linear-gradient(90deg, var(--s-border) 1px, transparent 1px); background-size: 18px 18px; }
+    .theme-night { --s-bg: #0b1113; --s-text: #f2efe8; --s-muted: #9aa29c; --s-accent: #65d6b8; --s-accent-2: #f0be72; --s-border: #2a332f; --s-display: var(--font-ui); }
+    .theme-editorial { --s-bg: #f7f5f0; --s-text: #101a1c; --s-muted: #5b6b6a; --s-accent: #101a1c; --s-accent-2: #0e6b5a; --s-border: #d9d6ce; --s-display: var(--font-serif); }
+    .theme-signal { --s-bg: #ffffff; --s-text: #101a1c; --s-muted: #5b6b6a; --s-accent: #0e6b5a; --s-accent-2: #d1933a; --s-border: #e1e5e2; --s-display: var(--font-ui); }
+
+    .theme-lab { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .theme-card { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; align-items: center; padding: 7px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); text-align: left; color: var(--text); }
+    .theme-card:hover { border-color: var(--border-strong); }
+    .theme-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .theme-meta { display: grid; gap: 1px; min-width: 0; }
+    .theme-name { font-size: .75rem; font-weight: 700; }
+    .theme-desc { color: var(--muted); font-family: var(--font-mono); font-size: .56rem; line-height: 1.35; }
+    .theme-swatches { display: flex; gap: 3px; margin-top: 3px; }
+    .theme-swatches i { width: 10px; height: 10px; border: 1px solid var(--border); }
+    .theme-live { position: sticky; top: 72px; display: grid; gap: 7px; }
+    .theme-live .slide { width: 100%; max-width: 330px; margin: 0 auto; }
+    .theme-live-caption { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-family: var(--font-mono); font-size: .6rem; }
+    .theme-live-caption strong { color: var(--text); font-family: var(--font-ui); font-size: .7rem; }
+
+    .mini-slide { aspect-ratio: 4 / 5; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; background: var(--s-bg); color: var(--s-text); border-radius: 0; overflow: hidden; }
+    .mini-kicker { color: var(--s-accent); font-family: var(--font-mono); font-size: .28rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+    .mini-title { display: block; font-size: 10px; line-height: 1.02; letter-spacing: -.05em; font-weight: 800; }
+    .mini-sub { display: block; color: var(--s-muted); font-size: .28rem; line-height: 1.35; margin-top: 2px; }
+    .mini-rule { width: 22px; height: 2px; background: var(--s-accent-2); }
+    .mini-bottom { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .mini-pill { min-height: 7px; padding: 0 4px; display: inline-flex; align-items: center; background: var(--s-accent); color: var(--s-bg); font-family: var(--font-mono); font-size: .22rem; font-weight: 700; }
+    .mini-page { color: var(--s-muted); font-family: var(--font-mono); font-size: .24rem; }
+
+    .chart-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .chart-card { border: 1px solid var(--border); background: var(--surface); padding: 11px; }
+    .chart-card h3 { margin: 0; font-size: .78rem; }
+    .chart-card p { margin: 1px 0 8px; color: var(--muted); font-family: var(--font-mono); font-size: .56rem; }
+    .chart-card svg { width: 100%; height: auto; display: block; }
+    .stat { font-size: 2.2rem; line-height: 1; letter-spacing: -.07em; font-weight: 800; color: var(--accent); }
+    .stat-label { margin-top: 3px; color: var(--muted); font-family: var(--font-mono); font-size: .58rem; }
+
+    .layout-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .layout-card { border: 1px solid var(--border); background: var(--surface); padding: 7px; }
+    .layout-card .slide { width: 100%; padding: 10px; box-shadow: none; gap: 6px; }
+    .layout-card .slide-kicker { font-size: .3rem; }
+    .layout-card .slide-title { font-size: 13px; }
+    .layout-card .slide-sub { font-size: .4rem; margin-top: 3px; }
+    .layout-card .slide-pill { min-height: 9px; font-size: .3rem; padding: 0 4px; }
+    .layout-card .slide-page { font-size: .32rem; }
+    .layout-card .slide-mark { width: 12px; height: 12px; }
+    .layout-caption { display: flex; justify-content: space-between; gap: 6px; padding-top: 5px; color: var(--muted); font-family: var(--font-mono); font-size: .55rem; }
+    .layout-caption strong { color: var(--text); font-family: var(--font-ui); font-size: .62rem; }
+    .image-block { flex: 1; min-height: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); opacity: .9; }
+
+    .a11y { display: grid; grid-template-columns: 1.1fr .9fr; gap: 12px; }
+    .contrast { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .62rem; }
+    .contrast th, .contrast td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    .contrast th { color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+    .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+    .checks li { display: flex; gap: 7px; align-items: flex-start; color: var(--muted); font-size: .72rem; }
+    .checks svg { width: 12px; height: 12px; color: var(--accent); flex: none; margin-top: 2px; }
+    .focus-demo { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; border: 1px solid var(--accent); background: var(--surface); outline: 2px solid var(--accent-soft); outline-offset: 2px; font-family: var(--font-mono); font-size: .62rem; }
+
+    .footer { max-width: 1200px; margin: 0 auto; padding: 20px 22px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: .6rem; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 1000px) {
+      .editor-grid { grid-template-columns: 124px minmax(0, 1fr) 210px; }
+      .theme-lab { grid-template-columns: 1fr; }
+      .theme-live { position: static; }
+      .chart-grid, .layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .hero, .grid-2, .grid-3, .a11y { grid-template-columns: 1fr; }
+      .editor-grid { grid-template-columns: 1fr; }
+      .rail, .inspector { display: none; }
+      .top-inner { height: auto; padding: 8px 0; flex-wrap: wrap; }
+      .nav { margin-left: 0; }
+      .theme-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .grid-4, .chart-grid, .layout-grid { grid-template-columns: 1fr; }
+      .swatches { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g>
+          <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#D1933A"/></g>
+          <rect x="21" y="13" width="22" height="32" rx="4" fill="#0E6B5A"/>
+          <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#F7F5F0"/>
+          <circle cx="32" cy="7" r="2.5" fill="#D1933A"/>
+        </svg>
+        <span>Atlas</span>
+        <small>Postfarm · Proposal B</small>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#foundations">01 Foundations</a>
+        <a href="#components">02 Components</a>
+        <a href="#editor">03 Editor</a>
+        <a href="#themes">04 Themes</a>
+        <a href="#data">05 Data</a>
+        <a href="#layouts">06 Layouts</a>
+        <a href="#a11y">07 A11y</a>
+      </nav>
+      <span class="chip">M1 · B</span>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">M1 · Proposal B</p>
+        <h1>A calmer control room for carousels.</h1>
+        <p class="lede">
+          A technical, grid-led take on the presentation editor: tighter panels,
+          visible rulers, monospaced metadata and zero decorative noise. The
+          canvas stays the loudest thing on screen.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#editor">Open editor preview</a>
+          <a class="btn btn-secondary" href="#themes">Compare themes</a>
+          <span class="badge badge-accent">Proposal, not final</span>
+        </div>
+      </div>
+      <div class="spec-card" aria-label="Atlas system summary">
+        <div class="spec-head"><span>System / Atlas</span><span>v0.1</span></div>
+        <div class="spec-body">
+          <div class="spec-row"><span>Grid</span><span>4 px base · 20 px canvas</span></div>
+          <div class="spec-row"><span>Radius</span><span>2–3 px · square by default</span></div>
+          <div class="spec-row"><span>Type</span><span>Plex Sans + Plex Mono</span></div>
+          <div class="spec-row"><span>Accent</span><span>Field / Ripe</span></div>
+          <div class="spec-swatches" aria-hidden="true">
+            <i style="background:#101A1C"></i>
+            <i style="background:#0E6B5A"></i>
+            <i style="background:#D1933A"></i>
+            <i style="background:#D9E4DF"></i>
+            <i style="background:#F7F5F0"></i>
+          </div>
+          <div class="spec-mini">
+            <div>UI density<strong>Compact</strong></div>
+            <div>Canvas mood<strong>Structured</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="foundations">
+      <div class="sec-head">
+        <div><p class="eyebrow">01 · Foundations</p><h2>Tokens with visible edges</h2><p>Cool neutrals, thin rules and a single accent do the work.</p></div>
+        <span class="sec-num">Light only in this preview</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Palette</h3>
+          <p>Brand colors stay; the neutral field turns cooler.</p>
+          <div class="swatches">
+            <div class="swatch"><i style="background:#101A1C"></i><span><strong>Ink</strong>#101A1C</span></div>
+            <div class="swatch"><i style="background:#0E6B5A"></i><span><strong>Field</strong>#0E6B5A</span></div>
+            <div class="swatch"><i style="background:#D1933A"></i><span><strong>Ripe</strong>#D1933A</span></div>
+            <div class="swatch"><i style="background:#D9E4DF"></i><span><strong>Mist</strong>#D9E4DF</span></div>
+            <div class="swatch"><i style="background:#EEF2F1"></i><span><strong>Fog</strong>#EEF2F1</span></div>
+            <div class="swatch"><i style="background:#1F5C6B"></i><span><strong>Data</strong>#1F5C6B</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Semantic tokens</h3>
+          <p>Names are stable; values can change with the proposal.</p>
+          <table class="tokens">
+            <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>--bg</td><td>#EEF2F1</td><td>Workspace</td></tr>
+              <tr><td>--surface</td><td>#FFFFFF</td><td>Panels</td></tr>
+              <tr><td>--text</td><td>#101A1C</td><td>Primary</td></tr>
+              <tr><td>--muted</td><td>#5B6B6A</td><td>Secondary</td></tr>
+              <tr><td>--border</td><td>#D5DEDC</td><td>Rules</td></tr>
+              <tr><td>--accent</td><td>#0E6B5A</td><td>Action</td></tr>
+              <tr><td>--data</td><td>#1F5C6B</td><td>Charts</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:12px">
+        <div class="panel">
+          <h3>Type scale</h3>
+          <p>Labels are monospaced; reading copy stays humanist sans.</p>
+          <div class="type-row"><span class="t-display">Aa</span><span class="type-meta">Display · 40 / 1.0 · 800</span></div>
+          <div class="type-row"><span class="t-h1">Build a carousel</span><span class="type-meta">H1 · 32 / 1.05 · 800</span></div>
+          <div class="type-row"><span class="t-h2">One idea per slide</span><span class="type-meta">H2 · 24 / 1.1 · 700</span></div>
+          <div class="type-row"><span class="t-body">Body copy stays compact and readable.</span><span class="type-meta">Body · 16 / 1.5</span></div>
+          <div class="type-row"><span class="t-small">Supporting note</span><span class="type-meta">Small · 14 / 1.4</span></div>
+        </div>
+        <div class="panel">
+          <h3>Spacing &amp; geometry</h3>
+          <p>Four-pixel rhythm; square corners; elevation only for the canvas.</p>
+          <div class="bars">
+            <div class="bar-row"><span style="width:26px">4</span><i style="width:4px"></i></div>
+            <div class="bar-row"><span style="width:26px">8</span><i style="width:8px"></i></div>
+            <div class="bar-row"><span style="width:26px">12</span><i style="width:12px"></i></div>
+            <div class="bar-row"><span style="width:26px">16</span><i style="width:16px"></i></div>
+            <div class="bar-row"><span style="width:26px">24</span><i style="width:24px"></i></div>
+            <div class="bar-row"><span style="width:26px">32</span><i style="width:32px"></i></div>
+          </div>
+          <div class="radii" aria-label="Radius samples">
+            <i style="border-radius:0"></i>
+            <i style="border-radius:2px"></i>
+            <i style="border-radius:3px"></i>
+            <i style="border-radius:6px"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="components">
+      <div class="sec-head">
+        <div><p class="eyebrow">02 · Components</p><h2>Compact parts, clear states</h2><p>Nothing floats without a border or a label.</p></div>
+        <span class="sec-num">Density: compact</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Buttons</h3>
+          <p>One primary action per surface.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <button class="btn btn-primary" type="button">New deck</button>
+            <button class="btn btn-secondary" type="button">Duplicate</button>
+            <button class="btn btn-ghost" type="button">Preview</button>
+            <button class="btn btn-danger" type="button">Delete</button>
+            <button class="btn-icon" type="button" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          </div>
+          <div style="margin-top:10px"><span class="focus-demo">Focus state</span></div>
+          <div style="margin-top:8px;display:flex;gap:6px"><button class="btn btn-primary" type="button" disabled style="opacity:.45">Export</button><button class="btn btn-secondary" type="button" disabled style="opacity:.45">Share</button></div>
+        </div>
+        <div class="panel">
+          <h3>Inputs &amp; tabs</h3>
+          <p>Labels are always visible.</p>
+          <div class="grid-2" style="gap:6px">
+            <label><span class="label">Deck name</span><input class="input" value="Launch carousel"></label>
+            <label><span class="label">Slide type</span><select class="select"><option>Cover</option><option>Chart</option></select></label>
+          </div>
+          <div style="margin-top:8px">
+            <div class="tabs" role="tablist" aria-label="Inspector tabs">
+              <button class="tab" role="tab" aria-selected="true">Design</button>
+              <button class="tab" role="tab" aria-selected="false">Theme</button>
+              <button class="tab" role="tab" aria-selected="false">Layers</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Controls &amp; status</h3>
+          <p>Small targets, clear labels.</p>
+          <div class="control"><button class="switch" role="switch" aria-checked="true" aria-label="Snap to guides"></button>Snap to guides</div>
+          <div class="control" style="margin-top:8px"><input class="slider" type="range" min="0" max="100" value="64" aria-label="Zoom"> Zoom · 64%</div>
+          <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap"><span class="badge badge-accent">Saved</span><span class="badge">Draft</span><span class="badge">1080 × 1350</span></div>
+          <div class="toast" style="margin-top:8px">Deck saved locally</div>
+        </div>
+        <div class="panel">
+          <h3>Image search <span class="badge">Concept</span></h3>
+          <p>Uploads are local; Unsplash is deferred pending proxy review.</p>
+          <div style="display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-family:var(--font-mono);font-size:.64rem">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Search Unsplash
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px">
+            <div style="aspect-ratio:1;background:linear-gradient(135deg,#c8d8d0,#6e9c8c)"></div>
+            <div style="aspect-ratio:1;background:linear-gradient(135deg,#f0d3a1,#d4943a)"></div>
+            <div style="aspect-ratio:1;background:linear-gradient(135deg,#cfd3d1,#55615b)"></div>
+          </div>
+          <p style="margin:7px 0 0;font-family:var(--font-mono);font-size:.54rem">Hotlinking + attribution + proxy required.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="editor">
+      <div class="sec-head">
+        <div><p class="eyebrow">03 · Editor shell</p><h2>Instrument panel, not a cockpit</h2><p>Rulers, coordinates and guides are visible; decoration is not.</p></div>
+        <span class="sec-num">Desktop-first</span>
+      </div>
+
+      <div class="editor" aria-label="Atlas editor preview">
+        <div class="editor-top">
+          <button class="btn-icon" type="button" aria-label="Back to library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="editor-title">Q1 launch carousel <span>1080 × 1350</span></div>
+          <div class="spacer"></div>
+          <div class="toolbar-actions">
+            <button class="btn-icon" type="button" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+            <button class="btn-icon" type="button" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+            <button class="btn btn-secondary" type="button">Preview</button>
+            <button class="btn btn-primary" type="button">Export</button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <aside class="rail" aria-label="Slides">
+            <div class="rail-head"><span>Slides</span><button class="btn-icon" type="button" aria-label="Add slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+            <button class="thumb" type="button" aria-current="true">
+              <span class="mini-slide theme-field-notes"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Turn one idea into a carousel.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm.app</span><span class="mini-page">01</span></span></span>
+              <span class="thumb-index">01 · Cover</span>
+            </button>
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes"><span class="mini-kicker">THE PROBLEM</span><span><span class="mini-title">Most carousels explain too much.</span></span><span class="mini-bottom"><span class="mini-rule"></span><span class="mini-page">02</span></span></span>
+              <span class="thumb-index">02 · Statement</span>
+            </button>
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes"><span class="mini-kicker">THE SYSTEM</span><span><span class="mini-title">Three moves.</span><span class="mini-sub">Frame · prove · invite.</span></span><span class="mini-bottom"><span class="mini-rule"></span><span class="mini-page">03</span></span></span>
+              <span class="thumb-index">03 · Bullets</span>
+            </button>
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes"><span class="mini-kicker">THE DATA</span><span><span class="mini-title">Saves went up 38%.</span></span><span class="mini-bottom"><span class="mini-rule"></span><span class="mini-page">04</span></span></span>
+              <span class="thumb-index">04 · Chart</span>
+            </button>
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes"><span class="mini-kicker">NEXT STEP</span><span><span class="mini-title">Build yours in ten minutes.</span></span><span class="mini-bottom"><span class="mini-pill">Start</span><span class="mini-page">05</span></span></span>
+              <span class="thumb-index">05 · CTA</span>
+            </button>
+          </aside>
+
+          <div class="stage-wrap">
+            <div class="ruler" aria-hidden="true"></div>
+            <div class="stage">
+              <span class="stage-label">X 72 · Y 96</span>
+              <span class="stage-label-right">936 × 420</span>
+              <div class="slide theme-field-notes" id="editorSlide">
+                <div class="slide-top">
+                  <span class="slide-kicker">LinkedIn carousel</span>
+                  <svg class="slide-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="var(--s-border)"/></g>
+                    <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="var(--s-accent-2)"/></g>
+                    <rect x="21" y="13" width="22" height="32" rx="4" fill="var(--s-accent)"/>
+                    <rect x="27" y="20" width="10" height="3" rx="1.5" fill="var(--s-bg)"/>
+                    <circle cx="32" cy="7" r="2.5" fill="var(--s-accent-2)"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="slide-title">Turn one idea into a carousel people finish.</h3>
+                  <p class="slide-sub">A quiet editor for creators who care about clarity, pace and a clean final export.</p>
+                  <div class="slide-rule"></div>
+                </div>
+                <div class="slide-bottom"><span class="slide-pill">postfarm.app</span><span class="slide-page">01 / 08</span></div>
+              </div>
+            </div>
+            <div class="stage-footer"><span>1 / 5</span><span>·</span><span>64%</span><span style="margin-left:auto">Autosaved just now</span></div>
+          </div>
+
+          <aside class="inspector" aria-label="Inspector">
+            <div class="tabs" role="tablist" aria-label="Inspector tabs">
+              <button class="tab" role="tab" aria-selected="true">Design</button>
+              <button class="tab" role="tab" aria-selected="false">Theme</button>
+              <button class="tab" role="tab" aria-selected="false">Layers</button>
+            </div>
+            <div class="insp-section">
+              <p class="insp-title">Theme</p>
+              <div class="theme-picker" data-theme-picker>
+                <button class="theme-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="themePopover">
+                  <span class="theme-trigger-stack" aria-hidden="true"><i data-trigger-swatch style="background:#F7F5F0"></i><i data-trigger-swatch style="background:#0E6B5A"></i><i data-trigger-swatch style="background:#D1933A"></i></span>
+                  <span class="theme-trigger-text"><strong data-theme-trigger-name>Field Notes</strong><small data-theme-trigger-desc>Paper / green / amber</small></span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="theme-popover" id="themePopover" role="listbox" aria-label="Deck theme" hidden>
+                  <div class="theme-popover-head"><span>Deck theme</span><span>6 themes</span></div>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="field-notes" data-theme-name="Field Notes" data-theme-desc="Paper / green / amber" data-swatches="#F7F5F0,#0E6B5A,#D1933A" aria-selected="true">
+                    <span class="theme-option-preview theme-field-notes" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Field Notes</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Field Notes</strong><small>Paper / green / amber</small><span class="theme-option-swatches"><i style="background:#F7F5F0"></i><i style="background:#0E6B5A"></i><i style="background:#D1933A"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="ripe" data-theme-name="Ripe" data-theme-desc="Amber / clay / green" data-swatches="#F0C77E,#0E6B5A,#7A4B12" aria-selected="false">
+                    <span class="theme-option-preview theme-ripe" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Ripe</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Ripe</strong><small>Amber / clay / green</small><span class="theme-option-swatches"><i style="background:#F0C77E"></i><i style="background:#0E6B5A"></i><i style="background:#7A4B12"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="mint" data-theme-name="Mint Grid" data-theme-desc="Mist / green / grid" data-swatches="#D9E4DF,#0E6B5A,#D1933A" aria-selected="false">
+                    <span class="theme-option-preview theme-mint" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Mint Grid</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Mint Grid</strong><small>Mist / green / grid</small><span class="theme-option-swatches"><i style="background:#D9E4DF"></i><i style="background:#0E6B5A"></i><i style="background:#D1933A"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="night" data-theme-name="Night Field" data-theme-desc="Night / mint / amber" data-swatches="#0B1113,#65D6B8,#F0BE72" aria-selected="false">
+                    <span class="theme-option-preview theme-night" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Night Field</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Night Field</strong><small>Night / mint / amber</small><span class="theme-option-swatches"><i style="background:#0B1113"></i><i style="background:#65D6B8"></i><i style="background:#F0BE72"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="editorial" data-theme-name="Editorial" data-theme-desc="Paper / ink / serif" data-swatches="#F7F5F0,#101A1C,#0E6B5A" aria-selected="false">
+                    <span class="theme-option-preview theme-editorial" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Editorial</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Editorial</strong><small>Paper / ink / serif</small><span class="theme-option-swatches"><i style="background:#F7F5F0"></i><i style="background:#101A1C"></i><i style="background:#0E6B5A"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="signal" data-theme-name="Signal" data-theme-desc="White / field / data" data-swatches="#FFFFFF,#0E6B5A,#D1933A" aria-selected="false">
+                    <span class="theme-option-preview theme-signal" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Signal</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Signal</strong><small>White / field / data</small><span class="theme-option-swatches"><i style="background:#FFFFFF"></i><i style="background:#0E6B5A"></i><i style="background:#D1933A"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <div class="theme-popover-foot">Applies to every slide in this deck.</div>
+                </div>
+              </div>
+            </div>
+            <div class="insp-section">
+              <p class="insp-title">Position &amp; size</p>
+              <div class="two"><input class="mini-input" value="X 72" aria-label="X"><input class="mini-input" value="Y 96" aria-label="Y"><input class="mini-input" value="W 936" aria-label="Width"><input class="mini-input" value="H 420" aria-label="Height"></div>
+            </div>
+            <div class="insp-section">
+              <p class="insp-title">Typography</p>
+              <div class="two"><select class="mini-input" aria-label="Preset"><option>Display</option><option>Body</option></select><select class="mini-input" aria-label="Align"><option>Left</option><option>Center</option></select></div>
+              <div class="two" style="margin-top:5px"><input class="mini-input" value="72" aria-label="Size"><input class="mini-input" value="1.04" aria-label="Line height"></div>
+            </div>
+            <div class="insp-section">
+              <p class="insp-title">Color</p>
+              <div class="swatch-row"><span class="swatch-dot" style="background:#101A1C"></span><span class="swatch-dot" style="background:#0E6B5A"></span><span class="swatch-dot" style="background:#D9E4DF"></span><span class="swatch-dot" style="background:#D1933A"></span></div>
+            </div>
+          </aside>
+        </div>
+        <div class="status"><span>Canvas 1080 × 1350 · 4:5</span><span>Theme: <strong id="editorThemeName">Field Notes</strong></span><span>1 element selected</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="sec-head">
+        <div><p class="eyebrow">04 · Themes</p><h2>Six decks, one grid</h2><p>Theme cards update the live slide. Corners stay square in Atlas.</p></div>
+        <span class="sec-num">Interactive</span>
+      </div>
+      <div class="theme-lab">
+        <div class="theme-grid" role="group" aria-label="Theme selection">
+          <button class="theme-card theme-field-notes" type="button" data-theme-pick="field-notes" data-theme-name="Field Notes" aria-pressed="true">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Field Notes</span><span class="mini-sub">Paper · Field · Ripe</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Field Notes</span><span class="theme-desc">Paper / green / amber</span><span class="theme-swatches"><i style="background:#F7F5F0"></i><i style="background:#0E6B5A"></i><i style="background:#D1933A"></i></span></span>
+          </button>
+          <button class="theme-card theme-ripe" type="button" data-theme-pick="ripe" data-theme-name="Ripe" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Ripe</span><span class="mini-sub">Amber-led, compact.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Ripe</span><span class="theme-desc">Warm / high energy</span><span class="theme-swatches"><i style="background:#F0C77E"></i><i style="background:#0E6B5A"></i><i style="background:#7A4B12"></i></span></span>
+          </button>
+          <button class="theme-card theme-mint" type="button" data-theme-pick="mint" data-theme-name="Mint Grid" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Mint Grid</span><span class="mini-sub">Mist, green, grid.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Mint Grid</span><span class="theme-desc">Technical / structured</span><span class="theme-swatches"><i style="background:#D9E4DF"></i><i style="background:#0E6B5A"></i><i style="background:#D1933A"></i></span></span>
+          </button>
+          <button class="theme-card theme-night" type="button" data-theme-pick="night" data-theme-name="Night Field" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Night Field</span><span class="mini-sub">Dark, bright, high contrast.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Night Field</span><span class="theme-desc">Dark / premium</span><span class="theme-swatches"><i style="background:#0B1113"></i><i style="background:#65D6B8"></i><i style="background:#F0BE72"></i></span></span>
+          </button>
+          <button class="theme-card theme-editorial" type="button" data-theme-pick="editorial" data-theme-name="Editorial" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Editorial</span><span class="mini-sub">Serif voice, paper, black.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Editorial</span><span class="theme-desc">Serif / publication</span><span class="theme-swatches"><i style="background:#F7F5F0"></i><i style="background:#101A1C"></i><i style="background:#0E6B5A"></i></span></span>
+          </button>
+          <button class="theme-card theme-signal" type="button" data-theme-pick="signal" data-theme-name="Signal" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Signal</span><span class="mini-sub">White, data, restrained.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Signal</span><span class="theme-desc">Clean / analytical</span><span class="theme-swatches"><i style="background:#FFFFFF"></i><i style="background:#0E6B5A"></i><i style="background:#D1933A"></i></span></span>
+          </button>
+        </div>
+        <div class="theme-live">
+          <div class="slide theme-field-notes" id="themeLive">
+            <div class="slide-top">
+              <span class="slide-kicker">LinkedIn carousel</span>
+              <svg class="slide-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="var(--s-border)"/></g>
+                <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="var(--s-accent-2)"/></g>
+                <rect x="21" y="13" width="22" height="32" rx="4" fill="var(--s-accent)"/>
+                <rect x="27" y="20" width="10" height="3" rx="1.5" fill="var(--s-bg)"/>
+                <circle cx="32" cy="7" r="2.5" fill="var(--s-accent-2)"/>
+              </svg>
+            </div>
+            <div><h3 class="slide-title">Turn one idea into a carousel people finish.</h3><p class="slide-sub">A quiet editor for creators who care about clarity, pace and a clean final export.</p><div class="slide-rule"></div></div>
+            <div class="slide-bottom"><span class="slide-pill">postfarm.app</span><span class="slide-page">01 / 08</span></div>
+          </div>
+          <div class="theme-live-caption"><span>Live preview</span><strong id="themeLiveName">Field Notes</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="data">
+      <div class="sec-head">
+        <div><p class="eyebrow">05 · Data</p><h2>Charts with labels, not legends</h2><p>Four types, theme palettes and direct values.</p></div>
+        <span class="sec-num">Theme-aware</span>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card theme-field-notes">
+          <h3>Bar</h3><p>COMPARISON</p>
+          <svg viewBox="0 0 120 80" role="img" aria-label="Bar chart"><line x1="8" y1="70" x2="112" y2="70" stroke="var(--s-border)" stroke-width="1"/><rect x="14" y="48" width="12" height="22" fill="var(--s-accent-2)"/><rect x="34" y="38" width="12" height="32" fill="var(--s-accent)"/><rect x="54" y="44" width="12" height="26" fill="var(--s-accent-2)"/><rect x="74" y="24" width="12" height="46" fill="var(--s-accent)"/><rect x="94" y="14" width="12" height="56" fill="var(--s-accent)"/></svg>
+        </div>
+        <div class="chart-card theme-field-notes">
+          <h3>Line</h3><p>TREND</p>
+          <svg viewBox="0 0 120 80" role="img" aria-label="Line chart"><line x1="8" y1="70" x2="112" y2="70" stroke="var(--s-border)" stroke-width="1"/><path d="M12 58 34 46 56 50 78 28 100 18" fill="none" stroke="var(--s-accent)" stroke-width="3" stroke-linecap="square"/><circle cx="100" cy="18" r="3" fill="var(--s-accent-2)"/></svg>
+        </div>
+        <div class="chart-card theme-field-notes">
+          <h3>Donut</h3><p>PROPORTION</p>
+          <svg viewBox="0 0 120 80" role="img" aria-label="Donut chart"><g transform="translate(60 40)"><circle r="26" fill="none" stroke="var(--s-border)" stroke-width="12"/><circle r="26" fill="none" stroke="var(--s-accent)" stroke-width="12" stroke-dasharray="98 66" transform="rotate(-90)"/><circle r="26" fill="none" stroke="var(--s-accent-2)" stroke-width="12" stroke-dasharray="32 132" stroke-dashoffset="-98" transform="rotate(-90)"/><text y="5" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="800" fill="var(--s-text)">64%</text></g></svg>
+        </div>
+        <div class="chart-card theme-field-notes">
+          <h3>Stat</h3><p>SINGLE NUMBER</p>
+          <div class="stat">38%</div><div class="stat-label">more saves after redesign</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="layouts">
+      <div class="sec-head">
+        <div><p class="eyebrow">06 · Layouts</p><h2>Seven starts, one system</h2><p>Each layout respects the same safe area and type hierarchy.</p></div>
+        <span class="sec-num">4:5 canvas</span>
+      </div>
+      <div class="layout-grid">
+        <div class="layout-card"><div class="slide theme-field-notes"><div class="slide-top"><span class="slide-kicker">LINKEDIN CAROUSEL</span><span class="slide-page">01</span></div><div><h3 class="slide-title">Turn one idea into a carousel.</h3><p class="slide-sub">A quiet editor for clear posts.</p></div><div class="slide-bottom"><span class="slide-pill">postfarm.app</span><span class="slide-rule"></span></div></div><div class="layout-caption"><strong>Cover</strong><span>Hook</span></div></div>
+        <div class="layout-card"><div class="slide theme-field-notes"><div class="slide-top"><span class="slide-kicker">THE PROBLEM</span><span class="slide-page">02</span></div><div><h3 class="slide-title">Most carousels explain too much.</h3><p class="slide-sub">One idea per slide is a constraint.</p></div><div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">02 / 08</span></div></div><div class="layout-caption"><strong>Statement</strong><span>Pause</span></div></div>
+        <div class="layout-card"><div class="slide theme-field-notes"><div class="slide-top"><span class="slide-kicker">THE SYSTEM</span><span class="slide-page">03</span></div><div><h3 class="slide-title">Three moves.</h3><p class="slide-sub">01 Frame<br>02 Prove<br>03 Invite</p></div><div class="slide-bottom"><span class="slide-pill">postfarm</span><span class="slide-page">03 / 08</span></div></div><div class="layout-caption"><strong>Bullets</strong><span>Sequence</span></div></div>
+        <div class="layout-card"><div class="slide theme-field-notes"><div class="slide-top"><span class="slide-kicker">THE EVIDENCE</span><span class="slide-page">04</span></div><div class="image-block"></div><div><h3 class="slide-title">Show the proof.</h3><p class="slide-sub">Image + text keeps the pace human.</p></div><div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">04 / 08</span></div></div><div class="layout-caption"><strong>Image + text</strong><span>Proof</span></div></div>
+        <div class="layout-card"><div class="slide theme-field-notes"><div class="slide-top"><span class="slide-kicker">THE DATA</span><span class="slide-page">05</span></div><div><h3 class="slide-title">Saves went up 38%.</h3><div style="display:flex;gap:2px;align-items:end;height:34px;margin-top:5px"><i style="flex:1;height:30%;background:var(--s-accent-2)"></i><i style="flex:1;height:48%;background:var(--s-accent)"></i><i style="flex:1;height:42%;background:var(--s-accent-2)"></i><i style="flex:1;height:72%;background:var(--s-accent)"></i><i style="flex:1;height:88%;background:var(--s-accent)"></i></div><p class="slide-sub">One number, one takeaway.</p></div><div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">05 / 08</span></div></div><div class="layout-caption"><strong>Chart</strong><span>Data</span></div></div>
+        <div class="layout-card"><div class="slide theme-editorial"><div class="slide-top"><span class="slide-kicker">A QUIET IDEA</span><span class="slide-page">06</span></div><div><div style="font-family:var(--font-serif);font-size:24px;line-height:1;color:var(--s-accent-2)">“</div><h3 class="slide-title">Clarity is a feature, not a style.</h3><p class="slide-sub">— Postfarm notes</p></div><div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">06 / 08</span></div></div><div class="layout-caption"><strong>Quote</strong><span>Editorial</span></div></div>
+        <div class="layout-card"><div class="slide theme-signal"><div class="slide-top"><span class="slide-kicker">NEXT STEP</span><span class="slide-page">07</span></div><div><h3 class="slide-title">Build yours in ten minutes.</h3><p class="slide-sub">Start with one idea. Let the theme do the rest.</p></div><div class="slide-bottom"><span class="slide-pill">postfarm.app</span><span class="slide-page">07 / 08</span></div></div><div class="layout-caption"><strong>CTA</strong><span>Invite</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="a11y">
+      <div class="sec-head">
+        <div><p class="eyebrow">07 · Accessibility</p><h2>Contrast is part of the grid</h2><p>Every theme passes a contrast check before it ships.</p></div>
+        <span class="sec-num">AA target</span>
+      </div>
+      <div class="a11y">
+        <div class="panel">
+          <h3>Measured pairs</h3>
+          <table class="contrast">
+            <thead><tr><th>Pair</th><th>Ratio</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Ink on Paper</td><td>16.98:1</td><td>AAA</td></tr>
+              <tr><td>White on Field</td><td>6.40:1</td><td>AA</td></tr>
+              <tr><td>Ink on Ripe</td><td>8.57:1</td><td>AAA</td></tr>
+              <tr><td>Ink on Mist</td><td>14.19:1</td><td>AAA</td></tr>
+              <tr><td>Paper on Night</td><td>16.79:1</td><td>AAA</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Rules</h3>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>Visible focus on every control.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>Dialogs trap focus and close on Escape.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>Charts show labels and values.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>Images require alt text.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg>Reduced motion is respected.</li>
+          </ul>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)"><span class="focus-demo">Focus ring</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Postfarm · Proposal B — Atlas · M1 preview</span>
+    <span>System font fallbacks in preview; production self-hosts IBM Plex Sans / Plex Mono / Fraunces.</span>
+  </footer>
+
+  <script>
+    (() => {
+      const editor = document.getElementById('editorSlide');
+      const editorName = document.getElementById('editorThemeName');
+      const live = document.getElementById('themeLive');
+      const liveName = document.getElementById('themeLiveName');
+      const buttons = Array.from(document.querySelectorAll('[data-theme-pick]'));
+      const picker = document.querySelector('[data-theme-picker]');
+      const trigger = picker ? picker.querySelector('.theme-trigger') : null;
+      const popover = picker ? picker.querySelector('.theme-popover') : null;
+      const options = Array.from(picker ? picker.querySelectorAll('[data-theme-option]') : []);
+      const triggerName = picker ? picker.querySelector('[data-theme-trigger-name]') : null;
+      const triggerDesc = picker ? picker.querySelector('[data-theme-trigger-desc]') : null;
+      const triggerSwatches = Array.from(picker ? picker.querySelectorAll('[data-trigger-swatch]') : []);
+
+      function themeData(id) {
+        const option = options.find((item) => item.dataset.themeOption === id);
+        return {
+          name: option ? option.dataset.themeName : id,
+          desc: option ? option.dataset.themeDesc : '',
+          swatches: option && option.dataset.swatches ? option.dataset.swatches.split(',') : []
+        };
+      }
+
+      function applyTheme(id, name) {
+        const data = themeData(id);
+        const finalName = name || data.name || id;
+        const className = 'slide theme-' + id;
+        if (editor) editor.className = className;
+        if (live) live.className = className;
+        if (editorName) editorName.textContent = finalName;
+        if (liveName) liveName.textContent = finalName;
+        if (triggerName) triggerName.textContent = finalName;
+        if (triggerDesc) triggerDesc.textContent = data.desc;
+        triggerSwatches.forEach((swatch, index) => {
+          if (data.swatches[index]) swatch.style.background = data.swatches[index];
+        });
+        options.forEach((option) => {
+          option.setAttribute('aria-selected', String(option.dataset.themeOption === id));
+        });
+        buttons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.themePick === id));
+        });
+      }
+
+      buttons.forEach((button) => button.addEventListener('click', () => applyTheme(button.dataset.themePick, button.dataset.themeName)));
+
+      if (picker && trigger && popover && options.length) {
+        const positionPopover = () => {
+          const rect = trigger.getBoundingClientRect();
+          const width = Math.min(300, window.innerWidth - 16);
+          const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+          const height = Math.min(popover.scrollHeight || 360, 360);
+          const below = window.innerHeight - rect.bottom;
+          const top = below < height + 12 && rect.top > height + 12 ? rect.top - height - 6 : rect.bottom + 6;
+          popover.style.width = width + 'px';
+          popover.style.left = left + 'px';
+          popover.style.top = Math.max(8, top) + 'px';
+        };
+
+        const open = () => {
+          popover.hidden = false;
+          trigger.setAttribute('aria-expanded', 'true');
+          positionPopover();
+          const selected = options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0];
+          selected.focus();
+        };
+
+        const close = (returnFocus) => {
+          if (popover.hidden) return;
+          popover.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+          if (returnFocus) trigger.focus();
+        };
+
+        trigger.addEventListener('click', () => {
+          if (popover.hidden) open();
+          else close(true);
+        });
+
+        trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+          }
+        });
+
+        options.forEach((option, index) => {
+          option.addEventListener('click', () => {
+            applyTheme(option.dataset.themeOption);
+            close(true);
+          });
+
+          option.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              options[(index + 1) % options.length].focus();
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              options[(index - 1 + options.length) % options.length].focus();
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              options[0].focus();
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              options[options.length - 1].focus();
+            } else if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              applyTheme(option.dataset.themeOption);
+              close(true);
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              close(true);
+            } else if (event.key === 'Tab') {
+              close();
+            }
+          });
+        });
+
+        document.addEventListener('click', (event) => {
+          if (!picker.contains(event.target)) close();
+        });
+
+        window.addEventListener('resize', () => {
+          if (!popover.hidden) positionPopover();
+        });
+
+        window.addEventListener('scroll', () => {
+          if (!popover.hidden) positionPopover();
+        }, true);
+      }
+
+      applyTheme('field-notes');
+    })();
+  </script>
+</body>
+</html>

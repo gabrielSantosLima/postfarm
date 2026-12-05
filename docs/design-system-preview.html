@@ -1,0 +1,2079 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postfarm — Design System</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101418;
+      --field: #146b5a;
+      --ripe: #e0a64b;
+      --mist: #d9e4df;
+      --paper: #f7f5f0;
+      --night: #0b0f0e;
+
+      --ui-bg: #f3f2ee;
+      --ui-surface: #ffffff;
+      --ui-surface-2: #fafaf7;
+      --ui-surface-3: #f0efea;
+      --ui-text: #101418;
+      --ui-muted: #5e665f;
+      --ui-subtle: #7a827b;
+      --ui-border: #dde2dd;
+      --ui-border-strong: #c6cec7;
+      --ui-accent: #146b5a;
+      --ui-accent-hover: #0f5648;
+      --ui-accent-soft: #e2eee9;
+      --ui-on-accent: #ffffff;
+      --ui-danger: #b42318;
+      --ui-warning: #b45309;
+      --ui-focus: #2f8f79;
+
+      --font-ui: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+
+      --r-xs: 4px;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-xl: 24px;
+      --r-pill: 999px;
+
+      --shadow-1: 0 1px 2px rgba(16, 20, 24, .06), 0 1px 1px rgba(16, 20, 24, .04);
+      --shadow-2: 0 10px 30px rgba(16, 20, 24, .1), 0 2px 8px rgba(16, 20, 24, .06);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      font: 16px/1.5 var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :where(a, button, input, select, textarea):focus-visible {
+      outline: 3px solid var(--ui-focus);
+      outline-offset: 2px;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--ui-bg);
+      border-bottom: 1px solid var(--ui-border);
+    }
+    .site-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+    }
+    .brand svg { width: 28px; height: 28px; }
+    .brand-sub {
+      color: var(--ui-muted);
+      font-weight: 600;
+      font-size: .8rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .nav {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      margin-left: auto;
+      scrollbar-width: none;
+    }
+    .nav a {
+      color: var(--ui-muted);
+      text-decoration: none;
+      font-size: .84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--r-sm);
+      white-space: nowrap;
+    }
+    .nav a:hover { background: var(--ui-surface-3); color: var(--ui-text); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+      gap: 36px;
+      align-items: center;
+      padding: 56px 0 40px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--ui-accent);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 4.2vw, 3.8rem);
+      line-height: .98;
+      letter-spacing: -.045em;
+      max-width: 12ch;
+    }
+    .lede {
+      margin: 18px 0 0;
+      color: var(--ui-muted);
+      font-size: 1.05rem;
+      max-width: 54ch;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .hero-mark {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-1);
+    }
+    .hero-mark svg { width: 148px; height: 148px; }
+
+    .section {
+      padding: 36px 0;
+      border-top: 1px solid var(--ui-border);
+      scroll-margin-top: 72px;
+    }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .section h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -.03em;
+    }
+    .section .section-lede {
+      margin: 6px 0 0;
+      color: var(--ui-muted);
+      max-width: 74ch;
+      font-size: .95rem;
+    }
+    .section-tag {
+      color: var(--ui-muted);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    .panel {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-lg);
+      padding: 20px;
+    }
+    .panel h3 {
+      margin: 0 0 4px;
+      font-size: .98rem;
+      letter-spacing: -.01em;
+    }
+    .panel p {
+      margin: 0 0 14px;
+      color: var(--ui-muted);
+      font-size: .86rem;
+    }
+
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+    .swatch-card { border: 1px solid var(--ui-border); border-radius: var(--r-sm); overflow: hidden; }
+    .swatch-color { height: 70px; }
+    .swatch-meta { padding: 8px 10px; font-size: .75rem; line-height: 1.35; }
+    .swatch-meta strong { display: block; font-size: .78rem; }
+    .swatch-meta span { color: var(--ui-muted); font-family: var(--font-mono); font-size: .7rem; }
+
+    .token-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .token-table th, .token-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--ui-border); vertical-align: top; }
+    .token-table th { color: var(--ui-muted); font-weight: 700; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+    .token-table code { font-family: var(--font-mono); font-size: .72rem; color: var(--ui-accent); }
+
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--ui-border);
+    }
+    .type-row:last-child { border-bottom: 0; }
+    .type-sample { min-width: 0; }
+    .type-meta { color: var(--ui-muted); font-family: var(--font-mono); font-size: .7rem; white-space: nowrap; }
+    .t-display { font-size: 2.4rem; line-height: 1; letter-spacing: -.05em; font-weight: 800; }
+    .t-h1 { font-size: 1.9rem; line-height: 1.05; letter-spacing: -.04em; font-weight: 800; }
+    .t-h2 { font-size: 1.4rem; line-height: 1.1; letter-spacing: -.03em; font-weight: 750; }
+    .t-h3 { font-size: 1.1rem; line-height: 1.2; font-weight: 700; }
+    .t-body { font-size: .95rem; }
+    .t-small { font-size: .8rem; color: var(--ui-muted); }
+    .t-caption { font-size: .7rem; color: var(--ui-muted); letter-spacing: .04em; text-transform: uppercase; font-weight: 700; }
+
+    .space-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: .75rem; color: var(--ui-muted); }
+    .space-bar { height: 8px; border-radius: 2px; background: var(--ui-accent-soft); border: 1px solid color-mix(in srgb, var(--ui-accent) 18%, transparent); }
+    .radius-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: .75rem; color: var(--ui-muted); }
+    .radius-box { width: 36px; height: 36px; background: var(--ui-accent-soft); border: 1px solid color-mix(in srgb, var(--ui-accent) 25%, transparent); }
+    .shadow-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: .75rem; color: var(--ui-muted); }
+    .shadow-box { width: 44px; height: 32px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--r-sm); }
+
+    .component-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      font-size: .86rem;
+      font-weight: 700;
+      transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--ui-accent); color: var(--ui-on-accent); }
+    .btn-primary:hover { background: var(--ui-accent-hover); }
+    .btn-secondary { background: var(--ui-surface); border-color: var(--ui-border); color: var(--ui-text); }
+    .btn-secondary:hover { background: var(--ui-surface-2); border-color: var(--ui-border-strong); }
+    .btn-ghost { background: transparent; color: var(--ui-text); }
+    .btn-ghost:hover { background: var(--ui-surface-3); }
+    .btn-danger { background: transparent; border-color: color-mix(in srgb, var(--ui-danger) 28%, transparent); color: var(--ui-danger); }
+    .btn-danger:hover { background: color-mix(in srgb, var(--ui-danger) 7%, transparent); }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: var(--r-sm);
+      background: transparent;
+      color: var(--ui-muted);
+    }
+    .icon-btn:hover { background: var(--ui-surface-3); color: var(--ui-text); }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    .field { display: grid; gap: 6px; min-width: 180px; }
+    .label { color: var(--ui-muted); font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .input, .select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-sm);
+      background: var(--ui-surface);
+      color: var(--ui-text);
+    }
+    .input::placeholder { color: var(--ui-subtle); }
+    .input:hover, .select:hover { border-color: var(--ui-border-strong); }
+    .input:focus, .select:focus { border-color: var(--ui-accent); outline: 3px solid var(--ui-accent-soft); }
+    .textarea { min-height: 76px; padding: 9px 10px; resize: vertical; }
+
+    .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--ui-border); }
+    .tab {
+      padding: 8px 10px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ui-muted);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+    .tab[aria-selected="true"] { color: var(--ui-text); border-bottom-color: var(--ui-accent); }
+    .tab:hover { color: var(--ui-text); }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--ui-border-strong);
+      padding: 0;
+      transition: background 160ms var(--ease);
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+      transition: transform 160ms var(--ease);
+    }
+    .switch[aria-checked="true"] { background: var(--ui-accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(16px); }
+    .control-line { display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--ui-muted); }
+    .slider { width: 170px; accent-color: var(--ui-accent); }
+    .check { width: 16px; height: 16px; accent-color: var(--ui-accent); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: var(--ui-surface-3);
+      color: var(--ui-muted);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .badge-accent { background: var(--ui-accent-soft); color: var(--ui-accent); }
+    .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--ui-text);
+      color: var(--ui-bg);
+      font-size: .8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-2);
+    }
+    .toast svg { width: 15px; height: 15px; flex: none; }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 180px;
+      padding: 20px;
+      border: 1px dashed var(--ui-border-strong);
+      border-radius: var(--r-md);
+      background: var(--ui-surface-2);
+    }
+    .empty-state svg { width: 30px; height: 30px; color: var(--ui-muted); margin-bottom: 8px; }
+    .empty-state strong { display: block; font-size: .92rem; }
+    .empty-state span { color: var(--ui-muted); font-size: .8rem; }
+
+    .image-search { display: grid; gap: 10px; }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-sm);
+      background: var(--ui-surface-2);
+      color: var(--ui-muted);
+    }
+    .search-bar svg { width: 15px; height: 15px; flex: none; }
+    .search-bar input { border: 0; background: transparent; outline: 0; width: 100%; color: var(--ui-text); }
+    .image-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .image-thumb { aspect-ratio: 1; border-radius: var(--r-xs); border: 1px solid var(--ui-border); }
+    .grad-1 { background: linear-gradient(135deg, #c8d8d0, #6e9c8c); }
+    .grad-2 { background: linear-gradient(135deg, #f0d3a1, #d4943a); }
+    .grad-3 { background: linear-gradient(135deg, #cfd3d1, #55615b); }
+    .caption { margin: 0; color: var(--ui-muted); font-size: .7rem; }
+
+    .ui-dark {
+      --ui-bg: #0b0f0e;
+      --ui-surface: #121816;
+      --ui-surface-2: #17201d;
+      --ui-surface-3: #1e2a26;
+      --ui-text: #f2efe8;
+      --ui-muted: #9aa29c;
+      --ui-subtle: #6e7872;
+      --ui-border: #2a332f;
+      --ui-border-strong: #3a4640;
+      --ui-accent: #5fd3b4;
+      --ui-accent-hover: #7be0c6;
+      --ui-accent-soft: #1e3a33;
+      --ui-on-accent: #0b0f0e;
+      --ui-danger: #ff9c8f;
+      --ui-warning: #f0be72;
+      --ui-focus: #5fd3b4;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+    }
+    .ui-dark .input, .ui-dark .select { background: var(--ui-surface-2); }
+
+    /* Theme picker */
+    .theme-picker { position: relative; }
+    .theme-trigger {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 6px 8px;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-sm);
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      text-align: left;
+    }
+    .theme-trigger:hover { border-color: var(--ui-border-strong); background: var(--ui-surface-2); }
+    .theme-trigger[aria-expanded="true"] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px var(--ui-accent-soft); }
+    .theme-trigger-stack { display: flex; align-items: center; }
+    .theme-trigger-stack i {
+      width: 14px;
+      height: 18px;
+      margin-left: -5px;
+      border: 1px solid var(--ui-border);
+      border-radius: 2px;
+      background: var(--ui-surface-3);
+    }
+    .theme-trigger-stack i:first-child { margin-left: 0; }
+    .theme-trigger-text { display: grid; min-width: 0; }
+    .theme-trigger-text strong { font-size: .78rem; }
+    .theme-trigger-text small { color: var(--ui-muted); font-size: .64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .theme-trigger svg { width: 14px; height: 14px; color: var(--ui-muted); }
+    .theme-popover {
+      position: fixed;
+      z-index: 100;
+      width: 320px;
+      max-height: 390px;
+      overflow: auto;
+      padding: 8px;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-md);
+      background: var(--ui-surface);
+      box-shadow: var(--shadow-2);
+    }
+    .theme-popover[hidden] { display: none; }
+    .theme-popover-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px 8px;
+      color: var(--ui-muted);
+      font-size: .6rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .theme-option {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--r-sm);
+      background: transparent;
+      color: var(--ui-text);
+      text-align: left;
+    }
+    .theme-option:hover, .theme-option:focus-visible { background: var(--ui-surface-3); outline: 0; }
+    .theme-option[aria-selected="true"] { background: var(--ui-accent-soft); border-color: var(--ui-accent); }
+    .theme-option-preview {
+      width: 42px;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border: 1px solid var(--ui-border);
+      border-radius: 4px;
+      background: var(--s-bg);
+    }
+    .theme-option-preview .mini-slide { width: 100%; height: 100%; aspect-ratio: auto; padding: 4px; border-radius: 0; }
+    .theme-option-preview .mini-kicker { font-size: 3px; }
+    .theme-option-preview .mini-title { font-size: 6px; }
+    .theme-option-preview .mini-pill { height: 5px; font-size: 3px; padding: 0 3px; }
+    .theme-option-preview .mini-page { font-size: 3px; }
+    .theme-option-text { display: grid; min-width: 0; }
+    .theme-option-text strong { font-size: .76rem; }
+    .theme-option-text small { color: var(--ui-muted); font-size: .62rem; line-height: 1.3; }
+    .theme-option-swatches { display: flex; gap: 3px; margin-top: 3px; }
+    .theme-option-swatches i { width: 10px; height: 10px; border: 1px solid var(--ui-border); border-radius: 50%; }
+    .theme-option-check { width: 14px; height: 14px; color: var(--ui-accent); opacity: 0; }
+    .theme-option[aria-selected="true"] .theme-option-check { opacity: 1; }
+    .theme-popover-foot { margin-top: 6px; padding: 7px 6px 2px; border-top: 1px solid var(--ui-border); color: var(--ui-muted); font-size: .62rem; }
+
+    /* Scroll contract */
+    .slide-rail,
+    .inspector,
+    .theme-popover {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ui-border-strong) transparent;
+      overscroll-behavior: contain;
+    }
+    .slide-rail::-webkit-scrollbar,
+    .inspector::-webkit-scrollbar,
+    .theme-popover::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    .slide-rail::-webkit-scrollbar-track,
+    .inspector::-webkit-scrollbar-track,
+    .theme-popover::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .slide-rail::-webkit-scrollbar-thumb,
+    .inspector::-webkit-scrollbar-thumb,
+    .theme-popover::-webkit-scrollbar-thumb {
+      background: var(--ui-border-strong);
+      border: 3px solid var(--ui-surface);
+      border-radius: 999px;
+    }
+    .slide-rail::-webkit-scrollbar-thumb:hover,
+    .inspector::-webkit-scrollbar-thumb:hover,
+    .theme-popover::-webkit-scrollbar-thumb:hover {
+      background: var(--ui-muted);
+    }
+    .stage { overscroll-behavior: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .slide-rail,
+      .inspector {
+        scroll-behavior: smooth;
+      }
+    }
+    .scroll-map {
+      display: grid;
+      grid-template-columns: 154px minmax(0, 1fr) 250px;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .scroll-zone {
+      min-height: 132px;
+      padding: 10px;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-sm);
+      background: var(--ui-surface);
+      color: var(--ui-muted);
+      font-size: .72rem;
+    }
+    .scroll-zone strong { display: block; color: var(--ui-text); font-size: .78rem; margin-bottom: 3px; }
+    .scroll-zone.scrollable { border-style: dashed; border-color: var(--ui-accent); }
+    .scroll-zone.fixed { background: var(--ui-surface-2); }
+    .scroll-zone.stage-zone { background-image: radial-gradient(var(--ui-border) 1px, transparent 1px); background-size: 14px 14px; }
+    .scroll-zone .lock { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--ui-accent); font-weight: 700; }
+    .scroll-zone .lock svg { width: 12px; height: 12px; }
+    .scroll-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+    .scroll-rules li { display: flex; gap: 7px; align-items: flex-start; color: var(--ui-muted); font-size: .8rem; }
+    .scroll-rules li::before { content: "→"; color: var(--ui-accent); font-weight: 800; }
+    .scroll-demo {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--ui-surface-2);
+    }
+    .scroll-demo-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ui-muted);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .scroll-demo-body {
+      height: 210px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ui-border-strong) transparent;
+    }
+    .scroll-demo-body::-webkit-scrollbar { width: 10px; }
+    .scroll-demo-body::-webkit-scrollbar-track { background: transparent; }
+    .scroll-demo-body::-webkit-scrollbar-thumb { background: var(--ui-border-strong); border: 3px solid var(--ui-surface-2); border-radius: 999px; }
+    .scroll-demo-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--ui-border);
+      color: var(--ui-muted);
+      font-size: .74rem;
+    }
+    .scroll-demo-item strong { color: var(--ui-text); font-size: .76rem; }
+    .scroll-demo-item .mini-slide { width: 28px; flex: none; }
+    .scroll-demo-thumb {
+      position: relative;
+      width: 28px;
+      height: 35px;
+      flex: none;
+      border: 1px solid var(--ui-border);
+      border-radius: 3px;
+      background: var(--ui-surface);
+    }
+    .scroll-demo-thumb::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 6px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--ui-accent-soft);
+    }
+    .scroll-demo-item[aria-current="true"] .scroll-demo-thumb {
+      border-color: var(--ui-accent);
+      box-shadow: 0 0 0 2px var(--ui-accent-soft);
+    }
+
+    /* Editor shell */
+    .editor-shell {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      background: var(--ui-bg);
+      box-shadow: var(--shadow-2);
+    }
+    .editor-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 12px;
+      background: var(--ui-surface);
+      border-bottom: 1px solid var(--ui-border);
+    }
+    .deck-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .deck-title strong { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-spacer { flex: 1; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+    .editor-body {
+      display: grid;
+      grid-template-columns: 154px minmax(0, 1fr) 250px;
+      height: 640px;
+      min-height: 0;
+    }
+    .slide-rail {
+      padding: 10px;
+      background: var(--ui-surface);
+      border-right: 1px solid var(--ui-border);
+      overflow: auto;
+    }
+    .rail-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -10px; z-index: 2; background: var(--ui-surface); padding: 2px 0 8px; margin-bottom: 0; }
+    .rail-head span { color: var(--ui-muted); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .thumb {
+      width: 100%;
+      display: grid;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--r-sm);
+      background: transparent;
+      text-align: left;
+    }
+    .thumb[aria-current="true"] { background: var(--ui-accent-soft); border-color: var(--ui-accent); }
+    .thumb .mini-slide { width: 100%; border-radius: 4px; }
+    .thumb-index { color: var(--ui-muted); font-family: var(--font-mono); font-size: .62rem; }
+
+    .stage-area { display: flex; flex-direction: column; min-width: 0; }
+    .stage-toolbar, .stage-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 12px;
+      color: var(--ui-muted);
+      font-size: .7rem;
+    }
+    .stage-toolbar { border-bottom: 1px solid var(--ui-border); }
+    .stage-footer { border-top: 1px solid var(--ui-border); }
+    .stage-footer .spacer { flex: 1; }
+    .stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background-image: radial-gradient(var(--ui-border) 1px, transparent 1px);
+      background-size: 16px 16px;
+      min-height: 0;
+    }
+    .slide-canvas {
+      width: min(340px, 100%);
+      aspect-ratio: 4 / 5;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--s-bg);
+      color: var(--s-text);
+      border-radius: var(--s-radius, 12px);
+      box-shadow: var(--shadow-2);
+      overflow: hidden;
+    }
+    .slide-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .slide-kicker {
+      color: var(--s-accent);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .slide-mark { width: 24px; height: 24px; flex: none; }
+    .slide-title {
+      margin: 0;
+      font-family: var(--s-display);
+      font-size: 29px;
+      line-height: 1.04;
+      letter-spacing: -.04em;
+      font-weight: 800;
+      text-wrap: balance;
+    }
+    .slide-sub {
+      margin: 10px 0 0;
+      max-width: 27ch;
+      color: var(--s-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .slide-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .slide-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      padding: 0 8px;
+      border-radius: var(--r-pill);
+      background: var(--s-accent);
+      color: var(--s-bg);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .slide-page { color: var(--s-muted); font-family: var(--font-mono); font-size: 8px; }
+    .slide-rule { height: 2px; width: 42px; background: var(--s-accent-2); border-radius: 2px; margin-top: 12px; }
+
+    .inspector { padding: 10px 12px; background: var(--ui-surface); border-left: 1px solid var(--ui-border); overflow: auto; }
+    .inspector .tabs { margin: 0 -12px 8px; padding: 0 12px; position: sticky; top: 0; z-index: 2; background: var(--ui-surface); }
+    .inspector-section { padding: 11px 0; border-bottom: 1px solid var(--ui-border); }
+    .inspector-section:last-child { border-bottom: 0; }
+    .inspector-title { margin: 0 0 8px; color: var(--ui-muted); font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .mini-input {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      background: var(--ui-surface-2);
+      color: var(--ui-text);
+      font-size: .72rem;
+      width: 100%;
+    }
+    .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .swatch-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--ui-border); }
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: 30px;
+      padding: 0 12px;
+      background: var(--ui-surface);
+      border-top: 1px solid var(--ui-border);
+      color: var(--ui-muted);
+      font-size: .64rem;
+    }
+
+    /* Slide themes */
+    .theme-field-notes {
+      --s-bg: #f7f5f0;
+      --s-surface: #ffffff;
+      --s-text: #101418;
+      --s-muted: #5e665f;
+      --s-border: #d9e4df;
+      --s-accent: #146b5a;
+      --s-accent-2: #e0a64b;
+      --s-chart-1: #146b5a;
+      --s-chart-2: #e0a64b;
+      --s-chart-3: #7fa99b;
+      --s-chart-4: #c9b79c;
+      --s-chart-5: #101418;
+      --s-display: var(--font-ui);
+      --s-body: var(--font-ui);
+      --s-radius: 12px;
+    }
+    .theme-ripe {
+      --s-bg: #f0c77e;
+      --s-surface: #e0a64b;
+      --s-text: #101418;
+      --s-muted: #5b421f;
+      --s-border: #d3a64e;
+      --s-accent: #146b5a;
+      --s-accent-2: #7a4b12;
+      --s-chart-1: #146b5a;
+      --s-chart-2: #7a4b12;
+      --s-chart-3: #101418;
+      --s-chart-4: #f7f5f0;
+      --s-chart-5: #5b421f;
+      --s-display: var(--font-ui);
+      --s-body: var(--font-ui);
+      --s-radius: 4px;
+    }
+    .theme-mint {
+      --s-bg: #d9e4df;
+      --s-surface: #f2f7f4;
+      --s-text: #101418;
+      --s-muted: #4f5f58;
+      --s-border: #b9ccc4;
+      --s-accent: #146b5a;
+      --s-accent-2: #e0a64b;
+      --s-chart-1: #146b5a;
+      --s-chart-2: #e0a64b;
+      --s-chart-3: #4f5f58;
+      --s-chart-4: #f2f7f4;
+      --s-chart-5: #101418;
+      --s-display: var(--font-ui);
+      --s-body: var(--font-ui);
+      --s-radius: 8px;
+      background-image: linear-gradient(var(--s-border) 1px, transparent 1px), linear-gradient(90deg, var(--s-border) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .theme-night {
+      --s-bg: #0b0f0e;
+      --s-surface: #121816;
+      --s-text: #f2efe8;
+      --s-muted: #9aa29c;
+      --s-border: #2a332f;
+      --s-accent: #5fd3b4;
+      --s-accent-2: #f0be72;
+      --s-chart-1: #5fd3b4;
+      --s-chart-2: #f0be72;
+      --s-chart-3: #9aa29c;
+      --s-chart-4: #3a4a45;
+      --s-chart-5: #f2efe8;
+      --s-display: var(--font-ui);
+      --s-body: var(--font-ui);
+      --s-radius: 16px;
+    }
+    .theme-editorial {
+      --s-bg: #f7f5f0;
+      --s-surface: #ffffff;
+      --s-text: #101418;
+      --s-muted: #5e665f;
+      --s-border: #d9d6ce;
+      --s-accent: #101418;
+      --s-accent-2: #146b5a;
+      --s-chart-1: #101418;
+      --s-chart-2: #146b5a;
+      --s-chart-3: #a89f91;
+      --s-chart-4: #e0a64b;
+      --s-chart-5: #5e665f;
+      --s-display: var(--font-serif);
+      --s-body: var(--font-ui);
+      --s-radius: 0px;
+    }
+    .theme-signal {
+      --s-bg: #ffffff;
+      --s-surface: #f7f8f7;
+      --s-text: #101418;
+      --s-muted: #5e665f;
+      --s-border: #e1e5e2;
+      --s-accent: #146b5a;
+      --s-accent-2: #e0a64b;
+      --s-chart-1: #146b5a;
+      --s-chart-2: #e0a64b;
+      --s-chart-3: #5b6172;
+      --s-chart-4: #9ac7b7;
+      --s-chart-5: #101418;
+      --s-display: var(--font-ui);
+      --s-body: var(--font-ui);
+      --s-radius: 10px;
+    }
+
+    .theme-lab { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .theme-card {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 9px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--r-md);
+      text-align: left;
+      color: var(--ui-text);
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .theme-card:hover { border-color: var(--ui-border-strong); transform: translateY(-1px); }
+    .theme-card[aria-pressed="true"] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px var(--ui-accent-soft); }
+    .theme-card .mini-slide { width: 92px; }
+    .theme-meta { min-width: 0; display: grid; gap: 2px; }
+    .theme-name { font-size: .82rem; font-weight: 800; }
+    .theme-desc { color: var(--ui-muted); font-size: .68rem; line-height: 1.3; }
+    .theme-swatches { display: flex; gap: 4px; margin-top: 4px; }
+    .theme-swatches span { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--ui-border); }
+    .theme-live { position: sticky; top: 84px; display: grid; gap: 10px; }
+    .theme-live .slide-canvas { width: 100%; max-width: 340px; margin: 0 auto; }
+    .theme-live-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ui-muted); font-size: .76rem; }
+    .theme-live-caption strong { color: var(--ui-text); }
+
+    .mini-slide {
+      aspect-ratio: 4 / 5;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--s-bg);
+      color: var(--s-text);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .mini-kicker { color: var(--s-accent); font-size: 5px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .mini-title { display: block; margin: 0; font-family: var(--s-display); font-size: 12px; line-height: 1.03; letter-spacing: -.04em; font-weight: 800; }
+    .mini-sub { display: block; color: var(--s-muted); font-size: 5px; line-height: 1.4; margin: 3px 0 0; }
+    .mini-rule { width: 26px; height: 2px; border-radius: 2px; background: var(--s-accent-2); }
+    .mini-bottom { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .mini-pill { height: 8px; padding: 0 5px; border-radius: 999px; background: var(--s-accent); color: var(--s-bg); font-size: 4px; font-weight: 800; display: inline-flex; align-items: center; }
+    .mini-page { color: var(--s-muted); font-family: var(--font-mono); font-size: 4px; }
+    .mini-bars { display: flex; align-items: end; gap: 2px; height: 24px; margin-top: 5px; }
+    .mini-bars span { flex: 1; background: var(--s-chart-2); border-radius: 1px 1px 0 0; }
+    .mini-bars span:nth-child(2n) { background: var(--s-chart-1); }
+
+    .chart-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .chart-card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--r-md); padding: 14px; }
+    .chart-card h3 { margin: 0; font-size: .84rem; }
+    .chart-card p { margin: 2px 0 10px; color: var(--ui-muted); font-size: .7rem; }
+    .chart-card svg { display: block; width: 100%; height: auto; }
+    .chart-stat { font-size: 2.6rem; line-height: 1; letter-spacing: -.06em; font-weight: 800; color: var(--s-accent); }
+    .chart-stat-label { color: var(--s-muted); font-size: .7rem; margin-top: 4px; }
+
+    .layout-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .layout-card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--r-md); padding: 8px; }
+    .layout-card .slide-canvas { width: 100%; padding: 12px; border-radius: 6px; box-shadow: none; gap: 8px; }
+    .layout-card .slide-kicker { font-size: 5px; }
+    .layout-card .slide-title { font-size: 15px; }
+    .layout-card .slide-sub { font-size: 6px; margin-top: 4px; }
+    .layout-card .slide-pill { min-height: 12px; padding: 0 5px; font-size: 5px; }
+    .layout-card .slide-page { font-size: 5px; }
+    .layout-card .slide-mark { width: 14px; height: 14px; }
+    .layout-label { display: flex; justify-content: space-between; gap: 8px; padding: 7px 2px 1px; color: var(--ui-muted); font-size: .68rem; }
+    .layout-label strong { color: var(--ui-text); font-size: .72rem; }
+    .layout-image {
+      flex: 1;
+      min-height: 0;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--s-accent), var(--s-accent-2));
+      opacity: .9;
+    }
+    .layout-quote { font-family: var(--s-display); font-size: 24px; line-height: 1; color: var(--s-accent-2); }
+    .layout-cta { display: inline-flex; align-self: flex-start; padding: 5px 7px; border-radius: 999px; background: var(--s-accent); color: var(--s-bg); font-size: 6px; font-weight: 800; }
+
+    .a11y-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+    .contrast-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .contrast-table th, .contrast-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--ui-border); }
+    .contrast-table th { color: var(--ui-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+    .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .checklist li { display: flex; gap: 8px; align-items: flex-start; color: var(--ui-muted); font-size: .84rem; }
+    .check-icon { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--ui-accent-soft); color: var(--ui-accent); flex: none; }
+    .check-icon svg { width: 11px; height: 11px; }
+    .focus-demo { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border-radius: var(--r-sm); background: var(--ui-surface); border: 1px solid var(--ui-accent); outline: 3px solid var(--ui-accent-soft); outline-offset: 2px; font-size: .84rem; font-weight: 700; }
+
+    .footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+      color: var(--ui-muted);
+      font-size: .76rem;
+      border-top: 1px solid var(--ui-border);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1050px) {
+      .editor-body { grid-template-columns: 132px minmax(0, 1fr) 220px; }
+      .theme-lab { grid-template-columns: 1fr; }
+      .theme-live { position: static; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-grid, .layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .site-header-inner { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .nav { margin-left: 0; max-width: 100%; }
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+      .hero-mark { min-height: 180px; }
+      .grid-2, .grid-3, .a11y-grid { grid-template-columns: 1fr; }
+      .editor-body { grid-template-columns: 1fr; height: auto; min-height: 520px; }
+      .slide-rail, .inspector { display: none; }
+      .stage { padding: 16px; }
+      .slide-canvas { width: min(320px, 100%); }
+      .theme-grid { grid-template-columns: 1fr; }
+      .topbar-actions .btn-secondary { display: none; }
+    }
+    @media (max-width: 520px) {
+      .grid-4, .chart-grid, .layout-grid { grid-template-columns: 1fr; }
+      .component-row { align-items: stretch; }
+      .field { min-width: 100%; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .topbar-actions .btn { padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="#top" aria-label="Postfarm design system home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g>
+          <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g>
+          <rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/>
+          <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#F7F5F0"/>
+          <circle cx="32" cy="7" r="2.5" fill="#E0A64B"/>
+        </svg>
+        <span>Postfarm</span>
+        <span class="brand-sub">Design system · A</span>
+      </a>
+      <nav class="nav" aria-label="Design system sections">
+        <a href="#foundations">Foundations</a>
+        <a href="#components">Components</a>
+        <a href="#editor">Editor</a>
+        <a href="#scroll">Scroll</a>
+        <a href="#themes">Themes</a>
+        <a href="#charts">Charts</a>
+        <a href="#layouts">Layouts</a>
+        <a href="#accessibility">Accessibility</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">M1 · Proposal A</p>
+        <h1>Quiet tools for loud ideas.</h1>
+        <p class="lede">
+          A familiar three-pane presentation editor, reduced to what a LinkedIn
+          carousel actually needs: a theme, a canvas, a few strong elements and
+          a clean export.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#editor">Open editor preview</a>
+          <a class="btn btn-secondary" href="#themes">Explore themes</a>
+          <span class="badge badge-accent"><span class="badge-dot"></span> Selected direction · A</span>
+          <span class="badge">Preview, not the app</span>
+        </div>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g>
+          <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g>
+          <rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/>
+          <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#F7F5F0"/>
+          <circle cx="32" cy="7" r="2.5" fill="#E0A64B"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section" id="foundations">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">01 · Foundations</p>
+          <h2>Brand and UI tokens</h2>
+          <p class="section-lede">
+            The brand palette comes from the approved logo. The UI stays neutral
+            so slide content — not the editor chrome — carries the color.
+          </p>
+        </div>
+        <span class="section-tag">Light + dark</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Brand palette</h3>
+          <p>Core colors used by the mark and the six themes.</p>
+          <div class="swatch-grid">
+            <div class="swatch-card"><div class="swatch-color" style="background:#101418"></div><div class="swatch-meta"><strong>Ink</strong><span>#101418</span></div></div>
+            <div class="swatch-card"><div class="swatch-color" style="background:#146B5A"></div><div class="swatch-meta"><strong>Field</strong><span>#146B5A</span></div></div>
+            <div class="swatch-card"><div class="swatch-color" style="background:#E0A64B"></div><div class="swatch-meta"><strong>Ripe</strong><span>#E0A64B</span></div></div>
+            <div class="swatch-card"><div class="swatch-color" style="background:#D9E4DF"></div><div class="swatch-meta"><strong>Mist</strong><span>#D9E4DF</span></div></div>
+            <div class="swatch-card"><div class="swatch-color" style="background:#F7F5F0"></div><div class="swatch-meta"><strong>Paper</strong><span>#F7F5F0</span></div></div>
+            <div class="swatch-card"><div class="swatch-color" style="background:#0B0F0E"></div><div class="swatch-meta"><strong>Night</strong><span>#0B0F0E</span></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Semantic UI tokens</h3>
+          <p>Names used by every component. Values flip for dark surfaces.</p>
+          <table class="token-table">
+            <thead><tr><th>Token</th><th>Light</th><th>Dark</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ui-bg</code></td><td>#F3F2EE</td><td>#0B0F0E</td></tr>
+              <tr><td><code>--ui-surface</code></td><td>#FFFFFF</td><td>#121816</td></tr>
+              <tr><td><code>--ui-text</code></td><td>#101418</td><td>#F2EFE8</td></tr>
+              <tr><td><code>--ui-muted</code></td><td>#5E665F</td><td>#9AA29C</td></tr>
+              <tr><td><code>--ui-border</code></td><td>#DDE2DD</td><td>#2A332F</td></tr>
+              <tr><td><code>--ui-accent</code></td><td>#146B5A</td><td>#5FD3B4</td></tr>
+              <tr><td><code>--ui-danger</code></td><td>#B42318</td><td>#FF9C8F</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="panel">
+          <h3>Type scale</h3>
+          <p>UI sans for the shell; editorial serif only inside the Editorial theme.</p>
+          <div class="type-row"><div class="type-sample t-display">Aa</div><div class="type-meta">Display · 40 / 1.0 · 800</div></div>
+          <div class="type-row"><div class="type-sample t-h1">Build a carousel</div><div class="type-meta">H1 · 32 / 1.05 · 800</div></div>
+          <div class="type-row"><div class="type-sample t-h2">One idea per slide</div><div class="type-meta">H2 · 24 / 1.1 · 750</div></div>
+          <div class="type-row"><div class="type-sample t-h3">Inspector label</div><div class="type-meta">H3 · 20 / 1.2 · 700</div></div>
+          <div class="type-row"><div class="type-sample t-body">Body copy stays compact and readable.</div><div class="type-meta">Body · 16 / 1.5 · 400</div></div>
+          <div class="type-row"><div class="type-sample t-small">Supporting note</div><div class="type-meta">Small · 14 / 1.4 · 500</div></div>
+          <div class="type-row"><div class="type-sample t-caption">Caption label</div><div class="type-meta">Caption · 12 · 700</div></div>
+        </div>
+
+        <div class="panel">
+          <h3>Spacing, radii and elevation</h3>
+          <p>One 4 px rhythm; small radii keep the editor quiet.</p>
+          <div class="space-row"><span style="width:36px">4</span><span class="space-bar" style="width:4px"></span></div>
+          <div class="space-row"><span style="width:36px">8</span><span class="space-bar" style="width:8px"></span></div>
+          <div class="space-row"><span style="width:36px">12</span><span class="space-bar" style="width:12px"></span></div>
+          <div class="space-row"><span style="width:36px">16</span><span class="space-bar" style="width:16px"></span></div>
+          <div class="space-row"><span style="width:36px">24</span><span class="space-bar" style="width:24px"></span></div>
+          <div class="space-row"><span style="width:36px">32</span><span class="space-bar" style="width:32px"></span></div>
+          <div class="space-row"><span style="width:36px">48</span><span class="space-bar" style="width:48px"></span></div>
+          <div class="radius-row"><span style="width:36px">4</span><span class="radius-box" style="border-radius:4px"></span><span style="width:36px">8</span><span class="radius-box" style="border-radius:8px"></span><span style="width:36px">12</span><span class="radius-box" style="border-radius:12px"></span><span style="width:36px">16</span><span class="radius-box" style="border-radius:16px"></span></div>
+          <div class="shadow-row"><span class="shadow-box" style="box-shadow:var(--shadow-1)"></span>Shadow 1 · controls</div>
+          <div class="shadow-row"><span class="shadow-box" style="box-shadow:var(--shadow-2)"></span>Shadow 2 · canvas and dialogs</div>
+          <div class="caption">Motion: 120–200 ms, ease-out. Honor reduced motion.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="components">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">02 · Components</p>
+          <h2>The small parts</h2>
+          <p class="section-lede">
+            Components are intentionally plain. The editor should feel
+            predictable, keyboard-friendly and a little boring in the best way.
+          </p>
+        </div>
+        <span class="section-tag">States included</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Buttons</h3>
+          <p>One primary action per surface. Icon buttons carry a tooltip.</p>
+          <div class="component-row">
+            <button class="btn btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              New deck
+            </button>
+            <button class="btn btn-secondary" type="button">Duplicate</button>
+            <button class="btn btn-ghost" type="button">Preview</button>
+            <button class="btn btn-danger" type="button">Delete</button>
+            <button class="icon-btn" type="button" aria-label="Undo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+            </button>
+          </div>
+          <div class="component-row" style="margin-top:12px">
+            <span class="focus-demo">Focus state</span>
+            <span class="badge">Disabled below</span>
+          </div>
+          <div class="component-row" style="margin-top:10px">
+            <button class="btn btn-primary" type="button" disabled style="opacity:.45">Export</button>
+            <button class="btn btn-secondary" type="button" disabled style="opacity:.45">Share</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Inputs and tabs</h3>
+          <p>Labels stay visible. Focus rings use the accent, not the browser default.</p>
+          <div class="grid-2" style="gap:10px">
+            <label class="field"><span class="label">Deck name</span><input class="input" value="Launch carousel"></label>
+            <label class="field"><span class="label">Slide type</span><select class="select"><option>Cover</option><option>Statement</option><option>Chart</option></select></label>
+          </div>
+          <label class="field" style="margin-top:10px"><span class="label">Speaker notes</span><textarea class="input textarea" placeholder="Optional context for this slide"></textarea></label>
+          <div class="tabs" style="margin-top:14px" role="tablist" aria-label="Inspector sections">
+            <button class="tab" role="tab" aria-selected="true">Design</button>
+            <button class="tab" role="tab" aria-selected="false">Theme</button>
+            <button class="tab" role="tab" aria-selected="false">Layers</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Controls and status</h3>
+          <p>Small, legible controls; no icon-only action without a label or tooltip.</p>
+          <div class="component-row">
+            <button class="switch" role="switch" aria-checked="true" aria-label="Snap to guides"></button>
+            <span class="control-line">Snap to guides</span>
+          </div>
+          <div class="component-row" style="margin-top:12px">
+            <input class="slider" type="range" min="0" max="100" value="64" aria-label="Zoom">
+            <span class="caption">Zoom · 64%</span>
+          </div>
+          <div class="component-row" style="margin-top:12px">
+            <label class="control-line"><input class="check" type="checkbox" checked> Show grid</label>
+            <label class="control-line"><input class="check" type="radio" name="align" checked> Center</label>
+          </div>
+          <div class="component-row" style="margin-top:12px">
+            <span class="badge badge-accent"><span class="badge-dot"></span> Saved</span>
+            <span class="badge">Draft</span>
+            <span class="badge">1080 × 1350</span>
+          </div>
+          <div class="toast" style="margin-top:12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            Deck saved locally
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Image search <span class="badge">Concept</span></h3>
+          <p>Uploads stay local. Unsplash requires hotlinking and a key proxy.</p>
+          <div class="image-search">
+            <div class="search-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input aria-label="Search Unsplash" placeholder="Search Unsplash">
+            </div>
+            <div class="image-results" aria-hidden="true">
+              <span class="image-thumb grad-1"></span>
+              <span class="image-thumb grad-2"></span>
+              <span class="image-thumb grad-3"></span>
+            </div>
+            <p class="caption">Unsplash concept only · hotlinking, attribution and a key proxy required. Deferred until approved.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px">
+        <div class="panel">
+          <h3>Empty state</h3>
+          <p>Explain the next action, not the absence of data.</p>
+          <div class="empty-state">
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+              <strong>No decks yet</strong>
+              <span>Create a deck or import a .postfarm file.</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Dialog</h3>
+          <p>One decision per dialog; destructive actions are explicit.</p>
+          <div style="border:1px solid var(--ui-border); border-radius:var(--r-md); padding:14px; background:var(--ui-surface-2)">
+            <strong style="font-size:.9rem">Delete this slide?</strong>
+            <p style="margin:4px 0 12px">This removes the slide and its content. Undo is available for 50 steps.</p>
+            <div class="component-row" style="justify-content:flex-end">
+              <button class="btn btn-secondary" type="button">Cancel</button>
+              <button class="btn btn-danger" type="button">Delete slide</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Dark UI surface</h3>
+          <p>The same tokens invert; slide themes stay independent.</p>
+          <div class="ui-dark" style="border-radius:var(--r-md); padding:14px">
+            <div class="component-row">
+              <button class="btn btn-primary" type="button">Export</button>
+              <span class="badge badge-accent">Saved</span>
+            </div>
+            <div class="component-row" style="margin-top:10px">
+              <input class="input" value="Dark surface" aria-label="Dark input">
+            </div>
+            <p class="caption" style="margin-top:10px">Contrast: #F2EFE8 on #0B0F0E = 16.79:1</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="editor">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">03 · Editor shell</p>
+          <h2>Familiar, but quieter</h2>
+          <p class="section-lede">
+            The structure borrows the mental model of Slides, Canva and
+            PowerPoint: deck on the left, canvas in the middle, properties on
+            the right. The chrome is reduced and the canvas gets the space.
+          </p>
+        </div>
+        <span class="section-tag">Desktop-first</span>
+      </div>
+
+      <div class="editor-shell" aria-label="Editor shell preview">
+        <div class="editor-topbar">
+          <button class="icon-btn" type="button" aria-label="Back to library">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="deck-title">
+            <strong>Q1 launch carousel</strong>
+            <span class="badge badge-accent"><span class="badge-dot"></span> Saved</span>
+          </div>
+          <div class="topbar-spacer"></div>
+          <div class="topbar-actions">
+            <button class="icon-btn" type="button" aria-label="Undo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+            </button>
+            <button class="icon-btn" type="button" aria-label="Redo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+            </button>
+            <button class="btn btn-secondary" type="button">Preview</button>
+            <button class="btn btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              Export
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-body">
+          <aside class="slide-rail" aria-label="Slides">
+            <div class="rail-head">
+              <span>Slides</span>
+              <button class="icon-btn" type="button" aria-label="Add slide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+
+            <button class="thumb" type="button" aria-current="true">
+              <span class="mini-slide theme-field-notes">
+                <span class="mini-kicker">LINKEDIN CAROUSEL</span>
+                <span><span class="mini-title">Turn one idea into a carousel.</span><span class="mini-rule"></span></span>
+                <span class="mini-bottom"><span class="mini-pill">postfarm.app</span><span class="mini-page">01</span></span>
+              </span>
+              <span class="thumb-index">01 · Cover</span>
+            </button>
+
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes">
+                <span class="mini-kicker">THE PROBLEM</span>
+                <span><span class="mini-title">Most carousels explain too much.</span><span class="mini-sub">One idea per slide.</span></span>
+                <span class="mini-bottom"><span class="mini-rule"></span><span class="mini-page">02</span></span>
+              </span>
+              <span class="thumb-index">02 · Statement</span>
+            </button>
+
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes">
+                <span class="mini-kicker">THE SYSTEM</span>
+                <span><span class="mini-title">Three moves.</span><span class="mini-sub">Frame · prove · invite.</span></span>
+                <span class="mini-bottom"><span class="mini-rule"></span><span class="mini-page">03</span></span>
+              </span>
+              <span class="thumb-index">03 · Bullets</span>
+            </button>
+
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes">
+                <span class="mini-kicker">THE DATA</span>
+                <span><span class="mini-title">Saves went up 38%.</span><span class="mini-bars"><span style="height:30%"></span><span style="height:48%"></span><span style="height:42%"></span><span style="height:72%"></span><span style="height:88%"></span></span></span>
+                <span class="mini-bottom"><span class="mini-rule"></span><span class="mini-page">04</span></span>
+              </span>
+              <span class="thumb-index">04 · Chart</span>
+            </button>
+
+            <button class="thumb" type="button">
+              <span class="mini-slide theme-field-notes">
+                <span class="mini-kicker">NEXT STEP</span>
+                <span><span class="mini-title">Build yours in ten minutes.</span><span class="mini-sub">Start with one idea.</span></span>
+                <span class="mini-bottom"><span class="mini-pill">Start</span><span class="mini-page">05</span></span>
+              </span>
+              <span class="thumb-index">05 · CTA</span>
+            </button>
+          </aside>
+
+          <div class="stage-area">
+            <div class="stage-toolbar">
+              <span>Cover</span><span>·</span><span>1080 × 1350</span><span>·</span><span>64%</span>
+              <div class="topbar-spacer"></div>
+              <span class="badge">4:5</span>
+            </div>
+            <div class="stage">
+              <div class="slide-canvas theme-field-notes" id="editorSlide">
+                <div class="slide-top">
+                  <span class="slide-kicker">LinkedIn carousel</span>
+                  <svg class="slide-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="var(--s-border)"/></g>
+                    <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="var(--s-accent-2)"/></g>
+                    <rect x="21" y="13" width="22" height="32" rx="4" fill="var(--s-accent)"/>
+                    <rect x="27" y="20" width="10" height="3" rx="1.5" fill="var(--s-bg)"/>
+                    <circle cx="32" cy="7" r="2.5" fill="var(--s-accent-2)"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="slide-title">Turn one idea into a carousel people finish.</h3>
+                  <p class="slide-sub">A quiet editor for creators who care about clarity, pace and a clean final export.</p>
+                  <div class="slide-rule"></div>
+                </div>
+                <div class="slide-bottom">
+                  <span class="slide-pill">postfarm.app</span>
+                  <span class="slide-page">01 / 08</span>
+                </div>
+              </div>
+            </div>
+            <div class="stage-footer">
+              <button class="icon-btn" type="button" aria-label="Previous slide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <span>1 / 5</span>
+              <button class="icon-btn" type="button" aria-label="Next slide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <span class="spacer"></span>
+              <span>Autosaved just now</span>
+            </div>
+          </div>
+
+          <aside class="inspector" aria-label="Inspector">
+            <div class="tabs" role="tablist" aria-label="Inspector tabs">
+              <button class="tab" role="tab" aria-selected="true">Design</button>
+              <button class="tab" role="tab" aria-selected="false">Theme</button>
+              <button class="tab" role="tab" aria-selected="false">Layers</button>
+            </div>
+
+            <div class="inspector-section">
+              <p class="inspector-title">Theme</p>
+              <div class="theme-picker" data-theme-picker>
+                <button class="theme-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="themePopover">
+                  <span class="theme-trigger-stack" aria-hidden="true">
+                    <i data-trigger-swatch style="background:#F7F5F0"></i>
+                    <i data-trigger-swatch style="background:#146B5A"></i>
+                    <i data-trigger-swatch style="background:#E0A64B"></i>
+                  </span>
+                  <span class="theme-trigger-text">
+                    <strong data-theme-trigger-name>Field Notes</strong>
+                    <small data-theme-trigger-desc>Paper · Field · Ripe</small>
+                  </span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="theme-popover" id="themePopover" role="listbox" aria-label="Deck theme" hidden>
+                  <div class="theme-popover-head"><span>Deck theme</span><span>6 themes</span></div>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="field-notes" data-theme-name="Field Notes" data-theme-desc="Paper · Field · Ripe" data-swatches="#F7F5F0,#146B5A,#E0A64B" aria-selected="true">
+                    <span class="theme-option-preview theme-field-notes" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Field Notes</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Field Notes</strong><small>Calm and credible</small><span class="theme-option-swatches"><i style="background:#F7F5F0"></i><i style="background:#146B5A"></i><i style="background:#E0A64B"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="ripe" data-theme-name="Ripe" data-theme-desc="Amber · Field · Clay" data-swatches="#F0C77E,#146B5A,#7A4B12" aria-selected="false">
+                    <span class="theme-option-preview theme-ripe" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Ripe</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Ripe</strong><small>Warm and direct</small><span class="theme-option-swatches"><i style="background:#F0C77E"></i><i style="background:#146B5A"></i><i style="background:#7A4B12"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="mint" data-theme-name="Mint Grid" data-theme-desc="Mist · Green · Grid" data-swatches="#D9E4DF,#146B5A,#E0A64B" aria-selected="false">
+                    <span class="theme-option-preview theme-mint" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Mint Grid</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Mint Grid</strong><small>Technical and structured</small><span class="theme-option-swatches"><i style="background:#D9E4DF"></i><i style="background:#146B5A"></i><i style="background:#E0A64B"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="night" data-theme-name="Night Field" data-theme-desc="Night · Mint · Amber" data-swatches="#0B0F0E,#5FD3B4,#F0BE72" aria-selected="false">
+                    <span class="theme-option-preview theme-night" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Night Field</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Night Field</strong><small>High contrast, premium</small><span class="theme-option-swatches"><i style="background:#0B0F0E"></i><i style="background:#5FD3B4"></i><i style="background:#F0BE72"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="editorial" data-theme-name="Editorial" data-theme-desc="Paper · Ink · Serif" data-swatches="#F7F5F0,#101418,#146B5A" aria-selected="false">
+                    <span class="theme-option-preview theme-editorial" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Editorial</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Editorial</strong><small>Serif, publication-like</small><span class="theme-option-swatches"><i style="background:#F7F5F0"></i><i style="background:#101418"></i><i style="background:#146B5A"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <button class="theme-option" type="button" role="option" tabindex="-1" data-theme-option="signal" data-theme-name="Signal" data-theme-desc="White · Field · Data" data-swatches="#FFFFFF,#146B5A,#E0A64B" aria-selected="false">
+                    <span class="theme-option-preview theme-signal" aria-hidden="true"><span class="mini-slide"><span class="mini-kicker">CAROUSEL</span><span class="mini-title">Signal</span><span class="mini-bottom"><span class="mini-pill">pf</span><span class="mini-page">01</span></span></span></span>
+                    <span class="theme-option-text"><strong>Signal</strong><small>Clean and analytical</small><span class="theme-option-swatches"><i style="background:#FFFFFF"></i><i style="background:#146B5A"></i><i style="background:#E0A64B"></i></span></span>
+                    <svg class="theme-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  </button>
+
+                  <div class="theme-popover-foot">Applies to every slide in this deck.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <p class="inspector-title">Position &amp; size</p>
+              <div class="two-col">
+                <input class="mini-input" value="X 72" aria-label="X position">
+                <input class="mini-input" value="Y 96" aria-label="Y position">
+                <input class="mini-input" value="W 936" aria-label="Width">
+                <input class="mini-input" value="H 420" aria-label="Height">
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <p class="inspector-title">Typography</p>
+              <div class="two-col">
+                <select class="mini-input" aria-label="Text preset"><option>Display</option><option>Body</option></select>
+                <select class="mini-input" aria-label="Text alignment"><option>Left</option><option>Center</option><option>Right</option></select>
+              </div>
+              <div class="two-col" style="margin-top:7px">
+                <input class="mini-input" value="72" aria-label="Font size">
+                <input class="mini-input" value="1.04" aria-label="Line height">
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <p class="inspector-title">Color</p>
+              <div class="swatch-row">
+                <span class="swatch-dot" style="background:var(--ui-text)" title="Ink"></span>
+                <span class="swatch-dot" style="background:var(--ui-accent)" title="Field"></span>
+                <span class="swatch-dot" style="background:var(--ui-accent-soft)" title="Mist"></span>
+                <span class="swatch-dot" style="background:#E0A64B" title="Ripe"></span>
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <p class="inspector-title">Element</p>
+              <div class="component-row">
+                <button class="icon-btn" type="button" aria-label="Bring forward">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                </button>
+                <button class="icon-btn" type="button" aria-label="Send backward">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                </button>
+                <button class="icon-btn" type="button" aria-label="Lock element">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="statusbar">
+          <span>Canvas 1080 × 1350 · 4:5</span>
+          <span>Theme: <strong id="editorThemeName">Field Notes</strong></span>
+          <span>1 element selected</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="scroll">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">04 · Scroll</p>
+          <h2>Scroll is a layout contract</h2>
+          <p class="section-lede">
+            The editor shell owns the viewport. The rail and inspector scroll
+            independently; the canvas never scrolls the page. Menus, dialogs and
+            mobile have their own rules.
+          </p>
+        </div>
+        <span class="section-tag">Proposal A</span>
+      </div>
+
+      <div class="scroll-map" aria-label="Scroll regions diagram">
+        <div class="scroll-zone scrollable">
+          <strong>Slide rail</strong>
+          Vertical scroll. Sticky “Slides” header. Selecting a slide keeps it in
+          view.
+          <span class="lock">↓ scroll</span>
+        </div>
+        <div class="scroll-zone stage-zone">
+          <strong>Canvas stage</strong>
+          No page scroll. Wheel and trackpad do not move the page. Zoom is
+          explicit; pan uses Space + drag.
+          <span class="lock">↔ pan · ⌘ + wheel zoom</span>
+        </div>
+        <div class="scroll-zone scrollable">
+          <strong>Inspector</strong>
+          Vertical scroll. Sticky Design/Theme/Layers tabs. Menus escape the
+          panel instead of being clipped.
+          <span class="lock">↓ scroll</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Scroll regions</h3>
+          <p>Each region has one job. Avoid nested vertical scroll traps.</p>
+          <table class="token-table">
+            <thead><tr><th>Region</th><th>Behavior</th></tr></thead>
+            <tbody>
+              <tr><td>Shell</td><td>Fixed <code>100dvh</code>; page behind does not scroll</td></tr>
+              <tr><td>Top bar</td><td>Fixed in the shell; never scrolls away</td></tr>
+              <tr><td>Slide rail</td><td>Independent vertical scroll; sticky header</td></tr>
+              <tr><td>Canvas</td><td>No page scroll; explicit zoom and pan</td></tr>
+              <tr><td>Inspector</td><td>Independent vertical scroll; sticky tabs</td></tr>
+              <tr><td>Menus</td><td>Fixed overlay with its own scroll</td></tr>
+              <tr><td>Dialogs</td><td>Lock background scroll; restore on close</td></tr>
+              <tr><td>Library</td><td>Document scroll with sticky top bar</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Behavior rules</h3>
+          <p>Native scroll stays native; we only define the boundaries.</p>
+          <ul class="scroll-rules">
+            <li><code>overscroll-behavior: contain</code> on rail, inspector, menus and dialogs.</li>
+            <li>No wheel hijacking. Zoom uses pinch or Ctrl/Cmd + wheel only.</li>
+            <li>Adding or selecting a slide scrolls the rail just enough to reveal it.</li>
+            <li>Focus always scrolls into view; sticky bars never hide the focused control.</li>
+            <li>Smooth scroll only for explicit navigation and only without reduced-motion preference.</li>
+            <li>Library position is preserved when returning from the editor.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h3>Live scroll region</h3>
+        <p>
+          A rail with its own scrollbar, sticky header and overscroll contained.
+          Scroll inside it; the page should not move.
+        </p>
+        <div class="scroll-demo">
+          <div class="scroll-demo-head"><span>Slide rail</span><span>8 slides</span></div>
+          <div class="scroll-demo-body" tabindex="0" aria-label="Scrollable slide rail example">
+            <div class="scroll-demo-item" aria-current="true"><span class="scroll-demo-thumb"></span><span><strong>01 · Cover</strong><br>Turn one idea into a carousel.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>02 · Statement</strong><br>Most carousels explain too much.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>03 · Bullets</strong><br>Three moves: frame, prove, invite.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>04 · Chart</strong><br>Saves went up 38%.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>05 · Image + text</strong><br>Show the proof.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>06 · Quote</strong><br>Clarity is a feature.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>07 · CTA</strong><br>Build yours in ten minutes.</span></div>
+            <div class="scroll-demo-item"><span class="scroll-demo-thumb"></span><span><strong>08 · End</strong><br>One clear next step.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">05 · Slide themes</p>
+          <h2>Six voices, one system</h2>
+          <p class="section-lede">
+            A theme is a complete token set, not a color swap. Click a card to
+            apply it to the live slide.
+          </p>
+        </div>
+        <span class="section-tag">Interactive</span>
+      </div>
+
+      <div class="theme-lab">
+        <div class="theme-grid" role="group" aria-label="Choose a slide theme">
+          <button class="theme-card theme-field-notes" type="button" data-theme-pick="field-notes" data-theme-name="Field Notes" aria-pressed="true">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Field Notes</span><span class="mini-sub">Paper, field green, ripe amber.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Field Notes</span><span class="theme-desc">Calm and credible. Editorial sans.</span><span class="theme-swatches"><span style="background:#F7F5F0"></span><span style="background:#146B5A"></span><span style="background:#E0A64B"></span></span></span>
+          </button>
+
+          <button class="theme-card theme-ripe" type="button" data-theme-pick="ripe" data-theme-name="Ripe" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Ripe</span><span class="mini-sub">Amber-led, warm and direct.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Ripe</span><span class="theme-desc">Bold and warm. Compact radii.</span><span class="theme-swatches"><span style="background:#F0C77E"></span><span style="background:#146B5A"></span><span style="background:#7A4B12"></span></span></span>
+          </button>
+
+          <button class="theme-card theme-mint" type="button" data-theme-pick="mint" data-theme-name="Mint Grid" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Mint Grid</span><span class="mini-sub">Mist, green and a quiet grid.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Mint Grid</span><span class="theme-desc">Tool-like and minimal. Grid pattern.</span><span class="theme-swatches"><span style="background:#D9E4DF"></span><span style="background:#146B5A"></span><span style="background:#E0A64B"></span></span></span>
+          </button>
+
+          <button class="theme-card theme-night" type="button" data-theme-pick="night" data-theme-name="Night Field" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Night Field</span><span class="mini-sub">Dark ink, light green, amber.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Night Field</span><span class="theme-desc">High contrast. Rounded cards.</span><span class="theme-swatches"><span style="background:#0B0F0E"></span><span style="background:#5FD3B4"></span><span style="background:#F0BE72"></span></span></span>
+          </button>
+
+          <button class="theme-card theme-editorial" type="button" data-theme-pick="editorial" data-theme-name="Editorial" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Editorial</span><span class="mini-sub">Paper, black and a serif voice.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Editorial</span><span class="theme-desc">Premium and publication-like. Serif display.</span><span class="theme-swatches"><span style="background:#F7F5F0"></span><span style="background:#101418"></span><span style="background:#146B5A"></span></span></span>
+          </button>
+
+          <button class="theme-card theme-signal" type="button" data-theme-pick="signal" data-theme-name="Signal" aria-pressed="false">
+            <span class="mini-slide"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span><span class="mini-title">Signal</span><span class="mini-sub">White, ink and data-forward.</span></span><span class="mini-bottom"><span class="mini-pill">postfarm</span><span class="mini-page">01</span></span></span>
+            <span class="theme-meta"><span class="theme-name">Signal</span><span class="theme-desc">Clean and analytical. Restrained color.</span><span class="theme-swatches"><span style="background:#FFFFFF"></span><span style="background:#146B5A"></span><span style="background:#E0A64B"></span></span></span>
+          </button>
+        </div>
+
+        <div class="theme-live">
+          <div class="slide-canvas theme-field-notes" id="themeLive">
+            <div class="slide-top">
+              <span class="slide-kicker">LinkedIn carousel</span>
+              <svg class="slide-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="var(--s-border)"/></g>
+                <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="var(--s-accent-2)"/></g>
+                <rect x="21" y="13" width="22" height="32" rx="4" fill="var(--s-accent)"/>
+                <rect x="27" y="20" width="10" height="3" rx="1.5" fill="var(--s-bg)"/>
+                <circle cx="32" cy="7" r="2.5" fill="var(--s-accent-2)"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="slide-title">Turn one idea into a carousel people finish.</h3>
+              <p class="slide-sub">A quiet editor for creators who care about clarity, pace and a clean final export.</p>
+              <div class="slide-rule"></div>
+            </div>
+            <div class="slide-bottom">
+              <span class="slide-pill">postfarm.app</span>
+              <span class="slide-page">01 / 08</span>
+            </div>
+          </div>
+          <div class="theme-live-caption"><span>Live theme preview</span><strong id="themeLiveName">Field Notes</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="charts">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">06 · Data</p>
+          <h2>Charts that belong to the deck</h2>
+          <p class="section-lede">
+            Four chart types cover comparison, trend, proportion and a single
+            number. Labels stay visible; color is never the only signal.
+          </p>
+        </div>
+        <span class="section-tag">Theme-aware</span>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card theme-field-notes">
+          <h3>Bar</h3>
+          <p>Comparison</p>
+          <svg viewBox="0 0 120 80" role="img" aria-label="Bar chart example">
+            <line x1="8" y1="70" x2="112" y2="70" stroke="var(--s-border)" stroke-width="1"/>
+            <rect x="14" y="48" width="12" height="22" rx="3" fill="var(--s-chart-2)"/>
+            <rect x="34" y="38" width="12" height="32" rx="3" fill="var(--s-chart-1)"/>
+            <rect x="54" y="44" width="12" height="26" rx="3" fill="var(--s-chart-2)"/>
+            <rect x="74" y="24" width="12" height="46" rx="3" fill="var(--s-chart-1)"/>
+            <rect x="94" y="14" width="12" height="56" rx="3" fill="var(--s-chart-1)"/>
+          </svg>
+        </div>
+        <div class="chart-card theme-field-notes">
+          <h3>Line</h3>
+          <p>Trend</p>
+          <svg viewBox="0 0 120 80" role="img" aria-label="Line chart example">
+            <line x1="8" y1="70" x2="112" y2="70" stroke="var(--s-border)" stroke-width="1"/>
+            <path d="M12 58 34 46 56 50 78 28 100 18" fill="none" stroke="var(--s-chart-1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="100" cy="18" r="4" fill="var(--s-chart-2)"/>
+          </svg>
+        </div>
+        <div class="chart-card theme-field-notes">
+          <h3>Donut</h3>
+          <p>Proportion</p>
+          <svg viewBox="0 0 120 80" role="img" aria-label="Donut chart example">
+            <g transform="translate(60 40)">
+              <circle r="26" fill="none" stroke="var(--s-border)" stroke-width="12"/>
+              <circle r="26" fill="none" stroke="var(--s-chart-1)" stroke-width="12" stroke-dasharray="98 66" stroke-linecap="round" transform="rotate(-90)"/>
+              <circle r="26" fill="none" stroke="var(--s-chart-2)" stroke-width="12" stroke-dasharray="32 132" stroke-dashoffset="-98" stroke-linecap="round" transform="rotate(-90)"/>
+              <text y="5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--s-text)">64%</text>
+            </g>
+          </svg>
+        </div>
+        <div class="chart-card theme-field-notes">
+          <h3>Stat</h3>
+          <p>Single number</p>
+          <div class="chart-stat">38%</div>
+          <div class="chart-stat-label">more saves after the redesign</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="layouts">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">07 · Slide layouts</p>
+          <h2>Seven ways to say it</h2>
+          <p class="section-lede">
+            Layout presets give the editor a starting point without turning it
+            into a blank design tool.
+          </p>
+        </div>
+        <span class="section-tag">4:5 preview</span>
+      </div>
+
+      <div class="layout-grid">
+        <div class="layout-card">
+          <div class="slide-canvas theme-field-notes">
+            <div class="slide-top"><span class="slide-kicker">LINKEDIN CAROUSEL</span><span class="slide-page">01</span></div>
+            <div><h3 class="slide-title">Turn one idea into a carousel.</h3><p class="slide-sub">A quiet editor for clear posts.</p></div>
+            <div class="slide-bottom"><span class="slide-pill">postfarm.app</span><span class="slide-rule"></span></div>
+          </div>
+          <div class="layout-label"><strong>Cover</strong><span>Hook</span></div>
+        </div>
+
+        <div class="layout-card">
+          <div class="slide-canvas theme-field-notes">
+            <div class="slide-top"><span class="slide-kicker">THE PROBLEM</span><span class="slide-page">02</span></div>
+            <div><h3 class="slide-title">Most carousels explain too much.</h3><p class="slide-sub">One idea per slide is a design constraint, not a limitation.</p></div>
+            <div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">02 / 08</span></div>
+          </div>
+          <div class="layout-label"><strong>Statement</strong><span>Pause</span></div>
+        </div>
+
+        <div class="layout-card">
+          <div class="slide-canvas theme-field-notes">
+            <div class="slide-top"><span class="slide-kicker">THE SYSTEM</span><span class="slide-page">03</span></div>
+            <div><h3 class="slide-title">Three moves.</h3><p class="slide-sub">01 Frame the tension<br>02 Prove the shift<br>03 Invite the next step</p></div>
+            <div class="slide-bottom"><span class="slide-pill">postfarm</span><span class="slide-page">03 / 08</span></div>
+          </div>
+          <div class="layout-label"><strong>Bullets</strong><span>Sequence</span></div>
+        </div>
+
+        <div class="layout-card">
+          <div class="slide-canvas theme-field-notes">
+            <div class="slide-top"><span class="slide-kicker">THE EVIDENCE</span><span class="slide-page">04</span></div>
+            <div class="layout-image" aria-hidden="true"></div>
+            <div><h3 class="slide-title">Show the proof.</h3><p class="slide-sub">Image + text keeps the pace human.</p></div>
+            <div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">04 / 08</span></div>
+          </div>
+          <div class="layout-label"><strong>Image + text</strong><span>Proof</span></div>
+        </div>
+
+        <div class="layout-card">
+          <div class="slide-canvas theme-field-notes">
+            <div class="slide-top"><span class="slide-kicker">THE DATA</span><span class="slide-page">05</span></div>
+            <div><h3 class="slide-title">Saves went up 38%.</h3><div class="mini-bars" style="height:42px"><span style="height:30%"></span><span style="height:48%"></span><span style="height:42%"></span><span style="height:72%"></span><span style="height:88%"></span></div><p class="slide-sub">A single number, one clear takeaway.</p></div>
+            <div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">05 / 08</span></div>
+          </div>
+          <div class="layout-label"><strong>Chart</strong><span>Data</span></div>
+        </div>
+
+        <div class="layout-card">
+          <div class="slide-canvas theme-editorial">
+            <div class="slide-top"><span class="slide-kicker">A QUIET IDEA</span><span class="slide-page">06</span></div>
+            <div><div class="layout-quote">“</div><h3 class="slide-title">Clarity is a feature, not a style.</h3><p class="slide-sub">— Postfarm notes</p></div>
+            <div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">06 / 08</span></div>
+          </div>
+          <div class="layout-label"><strong>Quote</strong><span>Editorial</span></div>
+        </div>
+
+        <div class="layout-card">
+          <div class="slide-canvas theme-signal">
+            <div class="slide-top"><span class="slide-kicker">NEXT STEP</span><span class="slide-page">07</span></div>
+            <div><h3 class="slide-title">Build yours in ten minutes.</h3><p class="slide-sub">Start with one idea. Let the theme do the rest.</p><span class="layout-cta">postfarm.app</span></div>
+            <div class="slide-bottom"><span class="slide-rule"></span><span class="slide-page">07 / 08</span></div>
+          </div>
+          <div class="layout-label"><strong>CTA</strong><span>Invite</span></div>
+        </div>
+
+        <div class="layout-card" style="display:grid; place-items:center; min-height:220px; border-style:dashed; background:var(--ui-surface-2)">
+          <div style="text-align:center; color:var(--ui-muted); font-size:.8rem">
+            <strong style="display:block; color:var(--ui-text); margin-bottom:4px">More layouts later</strong>
+            Carousel density, before/after and team quote.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="accessibility">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">08 · Accessibility</p>
+          <h2>Readable by default</h2>
+          <p class="section-lede">
+            Themes must pass contrast before they ship. Charts need labels,
+            controls need focus states, and images need alt text.
+          </p>
+        </div>
+        <span class="section-tag">AA target</span>
+      </div>
+
+      <div class="a11y-grid">
+        <div class="panel">
+          <h3>Contrast checks</h3>
+          <p>Measured pairs from the approved palette.</p>
+          <table class="contrast-table">
+            <thead><tr><th>Pair</th><th>Ratio</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Ink on Paper</td><td>16.98:1</td><td><span class="badge badge-accent">AAA</span></td></tr>
+              <tr><td>White on Field</td><td>6.40:1</td><td><span class="badge badge-accent">AA</span></td></tr>
+              <tr><td>Ink on Ripe</td><td>8.57:1</td><td><span class="badge badge-accent">AAA</span></td></tr>
+              <tr><td>Ink on Mist</td><td>14.19:1</td><td><span class="badge badge-accent">AAA</span></td></tr>
+              <tr><td>Paper on Night</td><td>16.79:1</td><td><span class="badge badge-accent">AAA</span></td></tr>
+              <tr><td>Muted on Paper</td><td>5.44:1</td><td><span class="badge badge-accent">AA</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Rules</h3>
+          <ul class="checklist">
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>Every action has a visible focus state.</li>
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>Dialogs trap focus and close on Escape.</li>
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>Charts expose labels and values, not color alone.</li>
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>Images require alt text before export.</li>
+            <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>Motion respects <code>prefers-reduced-motion</code>.</li>
+          </ul>
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--ui-border)">
+            <p class="caption" style="margin-bottom:8px">Focus ring on a control</p>
+            <span class="focus-demo">Focus ring</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Postfarm design system · M1 preview · No application code</span>
+    <span>Preview uses system font fallbacks; production self-hosts Manrope, Fraunces and IBM Plex Mono.</span>
+  </footer>
+
+  <script>
+    (() => {
+      const editorSlide = document.getElementById('editorSlide');
+      const editorThemeName = document.getElementById('editorThemeName');
+      const themeLive = document.getElementById('themeLive');
+      const themeLiveName = document.getElementById('themeLiveName');
+      const themeButtons = Array.from(document.querySelectorAll('[data-theme-pick]'));
+      const picker = document.querySelector('[data-theme-picker]');
+      const trigger = picker ? picker.querySelector('.theme-trigger') : null;
+      const popover = picker ? picker.querySelector('.theme-popover') : null;
+      const options = Array.from(picker ? picker.querySelectorAll('[data-theme-option]') : []);
+      const triggerName = picker ? picker.querySelector('[data-theme-trigger-name]') : null;
+      const triggerDesc = picker ? picker.querySelector('[data-theme-trigger-desc]') : null;
+      const triggerSwatches = Array.from(picker ? picker.querySelectorAll('[data-trigger-swatch]') : []);
+
+      function themeData(id) {
+        const option = options.find((item) => item.dataset.themeOption === id);
+        return {
+          name: option ? option.dataset.themeName : id,
+          desc: option ? option.dataset.themeDesc : '',
+          swatches: option && option.dataset.swatches ? option.dataset.swatches.split(',') : []
+        };
+      }
+
+      function applyTheme(id, name) {
+        const data = themeData(id);
+        const finalName = name || data.name || id;
+        const className = 'slide-canvas theme-' + id;
+        if (editorSlide) editorSlide.className = className;
+        if (themeLive) themeLive.className = className;
+        if (editorThemeName) editorThemeName.textContent = finalName;
+        if (themeLiveName) themeLiveName.textContent = finalName;
+        if (triggerName) triggerName.textContent = finalName;
+        if (triggerDesc) triggerDesc.textContent = data.desc;
+        triggerSwatches.forEach((swatch, index) => {
+          if (data.swatches[index]) swatch.style.background = data.swatches[index];
+        });
+        options.forEach((option) => {
+          option.setAttribute('aria-selected', String(option.dataset.themeOption === id));
+        });
+        themeButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.themePick === id));
+        });
+      }
+
+      themeButtons.forEach((button) => {
+        button.addEventListener('click', () => applyTheme(button.dataset.themePick, button.dataset.themeName));
+      });
+
+      if (picker && trigger && popover && options.length) {
+        const positionPopover = () => {
+          const rect = trigger.getBoundingClientRect();
+          const width = Math.min(320, window.innerWidth - 16);
+          const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+          const height = Math.min(popover.scrollHeight || 390, 390);
+          const below = window.innerHeight - rect.bottom;
+          const top = below < height + 12 && rect.top > height + 12 ? rect.top - height - 6 : rect.bottom + 6;
+          popover.style.width = width + 'px';
+          popover.style.left = left + 'px';
+          popover.style.top = Math.max(8, top) + 'px';
+        };
+
+        const open = () => {
+          popover.hidden = false;
+          trigger.setAttribute('aria-expanded', 'true');
+          positionPopover();
+          const selected = options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0];
+          selected.focus();
+        };
+
+        const close = (returnFocus) => {
+          if (popover.hidden) return;
+          popover.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+          if (returnFocus) trigger.focus();
+        };
+
+        trigger.addEventListener('click', () => {
+          if (popover.hidden) open();
+          else close(true);
+        });
+
+        trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+          }
+        });
+
+        options.forEach((option, index) => {
+          option.addEventListener('click', () => {
+            applyTheme(option.dataset.themeOption);
+            close(true);
+          });
+
+          option.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              options[(index + 1) % options.length].focus();
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              options[(index - 1 + options.length) % options.length].focus();
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              options[0].focus();
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              options[options.length - 1].focus();
+            } else if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              applyTheme(option.dataset.themeOption);
+              close(true);
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              close(true);
+            } else if (event.key === 'Tab') {
+              close();
+            }
+          });
+        });
+
+        document.addEventListener('click', (event) => {
+          if (!picker.contains(event.target)) close();
+        });
+
+        window.addEventListener('resize', () => {
+          if (!popover.hidden) positionPopover();
+        });
+
+        window.addEventListener('scroll', () => {
+          if (!popover.hidden) positionPopover();
+        }, true);
+      }
+
+      applyTheme('field-notes');
+    })();
+  </script>
+</body>
+</html>
