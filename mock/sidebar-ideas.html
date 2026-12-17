@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postfarm — Sidebar directions</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("./fonts/InterVariable.woff2") format("woff2-variations");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --ink: #101418;
+      --field: #146b5a;
+      --ripe: #e0a64b;
+      --mist: #d9e4df;
+      --paper: #f7f5f0;
+      --night: #0b0f0e;
+
+      --bg: #f3f2ee;
+      --surface: #ffffff;
+      --surface-2: #fafaf7;
+      --surface-3: #f0efea;
+      --text: #101418;
+      --muted: #5e665f;
+      --subtle: #7a827b;
+      --border: #dde2dd;
+      --border-strong: #c6cec7;
+      --accent: #146b5a;
+      --accent-soft: #e2eee9;
+      --focus: #2f8f79;
+
+      --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --r-xs: 4px;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --shadow-1: 0 1px 2px rgba(16, 20, 24, .06), 0 1px 1px rgba(16, 20, 24, .04);
+      --shadow-2: 0 12px 32px rgba(16, 20, 24, .1), 0 2px 8px rgba(16, 20, 24, .05);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; }
+    :where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .topbar-inner { min-height: 58px; display: flex; align-items: center; gap: 14px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+    .brand svg { width: 27px; height: 27px; }
+    .brand small { color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .topbar-spacer { flex: 1; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .68rem; font-weight: 700; }
+    .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    .intro { padding: 44px 0 28px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 36px; align-items: end; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: .98; letter-spacing: -.05em; max-width: 13ch; }
+    .lede { margin: 14px 0 0; color: var(--muted); max-width: 62ch; }
+    .notes { display: grid; gap: 8px; }
+    .note-card { padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+    .note-card strong { display: block; font-size: .78rem; }
+    .note-card span { display: block; margin-top: 2px; color: var(--muted); font-size: .74rem; }
+
+    .concept { padding: 34px 0 40px; border-top: 1px solid var(--border); }
+    .concept-head { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 14px; align-items: start; margin-bottom: 14px; }
+    .concept-num { color: var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .06em; }
+    .concept-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.035em; }
+    .concept-head p { margin: 4px 0 0; color: var(--muted); font-size: .86rem; max-width: 74ch; }
+    .concept-tag { padding: 3px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: .64rem; font-weight: 700; white-space: nowrap; }
+    .concept-tag.recommended { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .frame { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); overflow: hidden; }
+    .frame-top { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .frame-dots { display: flex; gap: 4px; margin-right: 4px; }
+    .frame-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+    .frame-title { font-size: .76rem; font-weight: 700; }
+    .frame-title span { color: var(--muted); font-weight: 500; }
+    .frame-spacer { flex: 1; }
+    .frame-pill { padding: 3px 7px; border-radius: 999px; background: var(--surface-3); color: var(--muted); font-size: .62rem; font-weight: 700; }
+    .frame-body { display: grid; grid-template-columns: 220px minmax(0, 1fr) 316px; min-height: 500px; }
+
+    .rail { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); background: var(--surface); padding: 12px; }
+    .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .rail-head strong { font-size: .72rem; letter-spacing: .01em; }
+    .rail-head button { width: 24px; height: 24px; border: 0; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 1rem; line-height: 1; }
+    .rail-list { display: grid; gap: 8px; }
+    .rail-thumb { padding: 6px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; color: var(--text); }
+    .rail-thumb:hover { background: var(--surface-2); }
+    .rail-thumb.active { background: #eef6f2; border-color: rgba(20, 107, 90, .24); box-shadow: inset 3px 0 0 var(--accent); }
+    .rail-thumb .mini-canvas { width: 100%; border-radius: 6px; box-shadow: none; }
+    .rail-label { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; color: var(--muted); font-size: .68rem; }
+    .rail-label strong { color: var(--text); font-weight: 600; }
+    .rail-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: .68rem; }
+
+    .stage { display: grid; place-items: center; padding: 24px; background-color: var(--bg); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 16px 16px; }
+    .mini-canvas { width: 240px; aspect-ratio: 4 / 5; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; background: var(--s-bg); color: var(--s-text); border-radius: var(--s-radius, 10px); box-shadow: var(--shadow-2); overflow: hidden; }
+    .mini-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mini-kicker { color: var(--s-accent); font-size: 6px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .mini-mark { width: 16px; height: 16px; }
+    .mini-title { margin: 0; font-size: 22px; line-height: 1.02; letter-spacing: -.045em; font-weight: 800; }
+    .mini-sub { margin: 6px 0 0; color: var(--s-muted); font-size: 8px; line-height: 1.4; }
+    .mini-rule { width: 28px; height: 2px; background: var(--s-accent-2); margin-top: 8px; }
+    .mini-bottom { display: flex; justify-content: space-between; gap: 6px; align-items: center; color: var(--s-muted); font-size: 6px; }
+    .mini-pill { padding: 3px 6px; border-radius: 999px; background: var(--s-accent); color: var(--s-bg); font-size: 5px; font-weight: 800; }
+
+    .inspector { border-left: 1px solid var(--border); background: var(--surface); padding: 12px; min-height: 0; }
+    .tabs { display: flex; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid var(--border); }
+    .tab { padding: 8px 7px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: .72rem; font-weight: 700; }
+    .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+    .insp-section { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .insp-section:last-child { border-bottom: 0; }
+    .insp-section h3 { margin: 0 0 8px; color: var(--muted); font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .select { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font-size: .76rem; }
+    .select span { color: var(--muted); }
+    .select strong { font-weight: 700; }
+    .swatches { display: flex; gap: 4px; }
+    .swatches i { width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 50%; }
+    .layout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .layout-btn { padding: 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text); font-size: .68rem; text-align: left; }
+    .layout-btn:hover { border-color: var(--border-strong); }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .field-grid span { padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--muted); font-family: var(--font-mono); font-size: .62rem; }
+
+    .concept-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .concept-notes div { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    .concept-notes strong { display: block; font-size: .74rem; }
+    .concept-notes span { display: block; margin-top: 2px; color: var(--muted); font-size: .7rem; }
+
+    .theme-field-notes { --s-bg: #f7f5f0; --s-text: #101418; --s-muted: #5e665f; --s-accent: #146b5a; --s-accent-2: #e0a64b; --s-radius: 10px; }
+    .theme-night { --s-bg: #0b0f0e; --s-text: #f2efe8; --s-muted: #9aa29c; --s-accent: #5fd3b4; --s-accent-2: #f0be72; --s-radius: 12px; }
+    .theme-ripe { --s-bg: #f0c77e; --s-text: #101418; --s-muted: #5b421f; --s-accent: #146b5a; --s-accent-2: #7a4b12; --s-radius: 4px; }
+    .theme-editorial { --s-bg: #f7f5f0; --s-text: #101418; --s-muted: #5e665f; --s-accent: #101418; --s-accent-2: #146b5a; --s-radius: 0; }
+
+    /* Proposal A — Quiet Rail */
+    .v-quiet .rail { background: #fff; }
+    .v-quiet .rail-head strong { font-size: .76rem; }
+    .v-quiet .inspector { background: #fff; }
+    .v-quiet .insp-section h3 { font-size: .68rem; letter-spacing: .04em; }
+    .v-quiet .tab { font-size: .74rem; }
+    .v-quiet .select { font-size: .78rem; }
+    .v-quiet .layout-btn { font-size: .7rem; }
+
+    /* Proposal B — Paper Tabs / floating inspector */
+    .v-paper .frame-body { grid-template-columns: 224px minmax(0, 1fr) 316px; background: #f7f3eb; }
+    .v-paper .rail { background: #fbf8f1; border-right-color: #e3dacb; }
+    .v-paper .rail-tabs { display: flex; gap: 8px; margin: -2px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #e3dacb; }
+    .v-paper .rail-tab { border: 0; background: transparent; color: #7d7367; font-size: .68rem; font-weight: 700; padding: 0 0 5px; border-bottom: 2px solid transparent; }
+    .v-paper .rail-tab.active { color: #171411; border-bottom-color: #d49a3a; }
+    .v-paper .rail-thumb.active { background: #fff; border-color: #d49a3a; box-shadow: 0 3px 0 #e0a64b; }
+    .v-paper .inspector { margin: 10px; border: 1px solid #e3dacb; border-radius: 12px; background: #fffdf8; box-shadow: 0 8px 20px rgba(23, 20, 17, .06); }
+    .v-paper .tab.active { border-bottom-color: #d49a3a; }
+    .v-paper .select { background: #fbf8f1; border-color: #e3dacb; }
+    .v-paper .insp-section h3 { color: #7d7367; text-transform: none; font-size: .72rem; letter-spacing: .01em; }
+    .v-paper .layout-btn { background: #fbf8f1; border-color: #e3dacb; }
+
+    /* Proposal C — Night Rail */
+    .v-night .frame-body { grid-template-columns: 220px minmax(0, 1fr) 316px; }
+    .v-night .rail { background: #101418; border-right-color: #2a332f; color: #f2efe8; }
+    .v-night .rail-head strong { color: #f2efe8; }
+    .v-night .rail-head button { background: #1e2a26; color: #f2efe8; }
+    .v-night .rail-thumb { color: #f2efe8; }
+    .v-night .rail-thumb:hover { background: #17201d; }
+    .v-night .rail-thumb.active { background: #17201d; border-color: #5fd3b4; box-shadow: inset 3px 0 0 #5fd3b4; }
+    .v-night .rail-label { color: #9aa29c; }
+    .v-night .rail-label strong { color: #f2efe8; }
+    .v-night .rail-footer { border-top-color: #2a332f; color: #9aa29c; }
+    .v-night .inspector { background: #fff; }
+    .v-night .frame-top { background: #101418; border-bottom-color: #2a332f; color: #f2efe8; }
+    .v-night .frame-title span, .v-night .frame-pill { color: #9aa29c; }
+    .v-night .frame-pill { background: #1e2a26; }
+    .v-night .frame-dots i { background: #3a4640; }
+
+    /* Proposal D — Icon Dock */
+    .v-dock .frame-body { grid-template-columns: 58px 168px minmax(0, 1fr) 300px; }
+    .v-dock .dock { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px; border-right: 1px solid var(--border); background: #101418; }
+    .v-dock .dock button { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #9aa29c; }
+    .v-dock .dock button:hover { background: #1e2a26; color: #f2efe8; }
+    .v-dock .dock button.active { background: #1e2a26; color: #5fd3b4; box-shadow: inset 3px 0 0 #5fd3b4; }
+    .v-dock .dock svg { width: 16px; height: 16px; }
+    .v-dock .flyout { border-right: 1px solid var(--border); background: #fff; padding: 12px 10px; }
+    .v-dock .flyout h3 { margin: 0 0 10px; font-size: .74rem; }
+    .v-dock .flyout .rail-thumb { padding: 4px; }
+    .v-dock .flyout .rail-label { font-size: .6rem; }
+    .v-dock .insp-section h3 { font-size: .66rem; }
+    .v-dock .inspector { background: #fff; }
+
+    .compare { padding: 36px 0 48px; border-top: 1px solid var(--border); }
+    .compare h2 { margin: 0 0 14px; font-size: 1.45rem; letter-spacing: -.035em; }
+    .compare-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+    .compare-table th, .compare-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; font-size: .78rem; }
+    .compare-table th { color: var(--muted); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; }
+    .compare-table tr:last-child td { border-bottom: 0; }
+    .recommendation { margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(20, 107, 90, .24); border-radius: var(--r-md); background: #f1f8f5; }
+    .recommendation strong { display: block; font-size: .82rem; }
+    .recommendation span { display: block; margin-top: 3px; color: var(--muted); font-size: .78rem; }
+
+    .footer { max-width: 1260px; margin: 0 auto; padding: 20px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: .7rem; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @media (max-width: 1100px) {
+      .frame-body { grid-template-columns: 190px minmax(0, 1fr) 290px; }
+      .v-dock .frame-body { grid-template-columns: 58px 150px minmax(0, 1fr) 280px; }
+      .intro { grid-template-columns: 1fr; gap: 18px; }
+    }
+    @media (max-width: 860px) {
+      .frame-body, .v-dock .frame-body { grid-template-columns: 1fr; }
+      .rail, .inspector, .v-dock .dock, .v-dock .flyout { display: none; }
+      .stage { min-height: 360px; }
+      .concept-head { grid-template-columns: 40px minmax(0, 1fr); }
+      .concept-tag { display: none; }
+      .concept-notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="#D9E4DF"/></g>
+          <g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="#E0A64B"/></g>
+          <rect x="21" y="13" width="22" height="32" rx="4" fill="#146B5A"/>
+          <rect x="27" y="20" width="10" height="3" rx="1.5" fill="#F7F5F0"/>
+          <circle cx="32" cy="7" r="2.5" fill="#E0A64B"/>
+        </svg>
+        <span>Postfarm</span>
+        <small>Sidebar directions</small>
+      </span>
+      <span class="topbar-spacer"></span>
+      <span class="badge"><span class="badge-dot"></span> M2.1 · mock</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Postfarm · sidebar exploration</p>
+        <h1>Sidebars that belong to the editor.</h1>
+        <p class="lede">
+          The current rails use tiny uppercase labels, saturated green states and
+          inconsistent type. These four directions keep the same editor anatomy
+          but give the sidebars clearer hierarchy, calmer color and more
+          comfortable reading.
+        </p>
+      </div>
+      <div class="notes">
+        <div class="note-card"><strong>Type</strong><span>12 px minimum for labels, 13–14 px for controls. Sentence case; uppercase only for true section headers.</span></div>
+        <div class="note-card"><strong>Color</strong><span>Neutral surfaces. Accent appears on the active thumb, the focus ring and one section marker — never as a full green panel.</span></div>
+        <div class="note-card"><strong>Space</strong><span>Left rail 220–240 px, right inspector 316–340 px, 12–16 px internal padding, larger thumbnails.</span></div>
+      </div>
+    </section>
+
+    <section class="concept">
+      <div class="concept-head">
+        <span class="concept-num">01</span>
+        <div><h2>Quiet Rail</h2><p>A refinement of the current direction: white surfaces, sentence-case labels, a soft green active thumb with a left accent bar, and a calm inspector.</p></div>
+        <span class="concept-tag recommended">Recommended base</span>
+      </div>
+      <div class="frame v-quiet">
+        <div class="frame-top">
+          <span class="frame-dots"><i></i><i></i><i></i></span>
+          <span class="frame-title">Launch carousel <span>· 1080 × 1350</span></span>
+          <span class="frame-spacer"></span>
+          <span class="frame-pill">Saved</span>
+        </div>
+        <div class="frame-body">
+          <aside class="rail">
+            <div class="rail-head"><strong>Slides</strong><button type="button" aria-label="Add slide">+</button></div>
+            <div class="rail-list">
+              <div class="rail-thumb active">
+                <div class="mini-canvas theme-field-notes">
+                  <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><svg class="mini-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="rotate(-18 32 36)"><rect x="4" y="20" width="17" height="27" rx="4" fill="var(--s-border, #d9e4df)"/></g><g transform="rotate(18 32 36)"><rect x="43" y="20" width="17" height="27" rx="4" fill="var(--s-accent-2)"/></g><rect x="21" y="13" width="22" height="32" rx="4" fill="var(--s-accent)"/></svg></div>
+                  <div><p class="mini-title">Turn one idea into a carousel.</p><div class="mini-rule"></div></div>
+                  <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01</span></div>
+                </div>
+                <div class="rail-label"><strong>Cover</strong><span>01</span></div>
+              </div>
+              <div class="rail-thumb">
+                <div class="mini-canvas theme-field-notes">
+                  <div class="mini-top"><span class="mini-kicker">THE PROBLEM</span><span>02</span></div>
+                  <div><p class="mini-title">Most carousels explain too much.</p></div>
+                  <div class="mini-bottom"><span class="mini-rule"></span><span>02</span></div>
+                </div>
+                <div class="rail-label"><strong>Statement</strong><span>02</span></div>
+              </div>
+              <div class="rail-thumb">
+                <div class="mini-canvas theme-field-notes">
+                  <div class="mini-top"><span class="mini-kicker">THE SYSTEM</span><span>03</span></div>
+                  <div><p class="mini-title">Three moves.</p><p class="mini-sub">Frame · prove · invite.</p></div>
+                  <div class="mini-bottom"><span class="mini-rule"></span><span>03</span></div>
+                </div>
+                <div class="rail-label"><strong>Bullets</strong><span>03</span></div>
+              </div>
+            </div>
+            <div class="rail-footer">3 of 5 slides</div>
+          </aside>
+          <div class="stage">
+            <div class="mini-canvas theme-field-notes">
+              <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span>01 / 05</span></div>
+              <div><p class="mini-title">Turn one idea into a carousel people finish.</p><p class="mini-sub">A quiet editor for creators who care about clarity, pace and a clean final export.</p><div class="mini-rule"></div></div>
+              <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01 / 05</span></div>
+            </div>
+          </div>
+          <aside class="inspector">
+            <div class="tabs"><span class="tab active">Design</span><span class="tab">Theme</span><span class="tab">Layers</span></div>
+            <div class="insp-section"><h3>Theme</h3><div class="select"><strong>Field Notes</strong><span>⌄</span></div></div>
+            <div class="insp-section"><h3>Layout presets</h3><div class="layout-grid"><button class="layout-btn">Cover</button><button class="layout-btn">Statement</button><button class="layout-btn">Bullets</button><button class="layout-btn">Image + text</button></div></div>
+            <div class="insp-section"><h3>Selection</h3><div class="field-grid"><span>X 72</span><span>Y 96</span><span>W 936</span><span>H 420</span></div></div>
+            <div class="insp-section"><h3>Color</h3><div class="swatches"><i style="background:#101418"></i><i style="background:#146B5A"></i><i style="background:#D9E4DF"></i><i style="background:#E0A64B"></i></div></div>
+          </aside>
+        </div>
+      </div>
+      <div class="concept-notes">
+        <div><strong>What changes</strong><span>Larger labels, sentence case, neutral rail, accent only on the active thumb and tabs.</span></div>
+        <div><strong>Best for</strong><span>The default editor. Familiar, calm and easy to extend.</span></div>
+      </div>
+    </section>
+
+    <section class="concept">
+      <div class="concept-head">
+        <span class="concept-num">02</span>
+        <div><h2>Paper Tabs</h2><p>Warmer surfaces, tabs inside the left rail for Slides / Layouts / Assets, and the inspector as a floating card instead of a full-height panel.</p></div>
+        <span class="concept-tag">Content-first</span>
+      </div>
+      <div class="frame v-paper">
+        <div class="frame-top">
+          <span class="frame-dots"><i></i><i></i><i></i></span>
+          <span class="frame-title">Launch carousel <span>· 1080 × 1350</span></span>
+          <span class="frame-spacer"></span>
+          <span class="frame-pill">Saved</span>
+        </div>
+        <div class="frame-body">
+          <aside class="rail">
+            <div class="rail-tabs"><button class="rail-tab active" type="button">Slides</button><button class="rail-tab" type="button">Layouts</button><button class="rail-tab" type="button">Assets</button></div>
+            <div class="rail-list">
+              <div class="rail-thumb active">
+                <div class="mini-canvas theme-ripe">
+                  <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span>01</span></div>
+                  <div><p class="mini-title">Make the idea impossible to scroll past.</p><div class="mini-rule"></div></div>
+                  <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01</span></div>
+                </div>
+                <div class="rail-label"><strong>Cover</strong><span>01</span></div>
+              </div>
+              <div class="rail-thumb">
+                <div class="mini-canvas theme-editorial">
+                  <div class="mini-top"><span class="mini-kicker">A QUIET IDEA</span><span>02</span></div>
+                  <div><p class="mini-title">Clarity is a feature, not a style.</p><p class="mini-sub">— Postfarm notes</p></div>
+                  <div class="mini-bottom"><span class="mini-rule"></span><span>02</span></div>
+                </div>
+                <div class="rail-label"><strong>Quote</strong><span>02</span></div>
+              </div>
+            </div>
+            <div class="rail-footer">2 of 5 slides</div>
+          </aside>
+          <div class="stage">
+            <div class="mini-canvas theme-ripe">
+              <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span>01 / 05</span></div>
+              <div><p class="mini-title">Make the idea impossible to scroll past.</p><p class="mini-sub">A warm editorial system with room for the idea.</p><div class="mini-rule"></div></div>
+              <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01 / 05</span></div>
+            </div>
+          </div>
+          <aside class="inspector">
+            <div class="tabs"><span class="tab active">Design</span><span class="tab">Theme</span><span class="tab">Layers</span></div>
+            <div class="insp-section"><h3>Deck theme</h3><div class="select"><strong>Ripe</strong><span>⌄</span></div></div>
+            <div class="insp-section"><h3>Page background</h3><div class="swatches"><i style="background:#F0C77E"></i><i style="background:#F7F5F0"></i><i style="background:#101418"></i></div></div>
+            <div class="insp-section"><h3>Layout presets</h3><div class="layout-grid"><button class="layout-btn">Cover</button><button class="layout-btn">Quote</button><button class="layout-btn">Chart</button><button class="layout-btn">CTA</button></div></div>
+            <div class="insp-section"><h3>Selection</h3><div class="field-grid"><span>X 72</span><span>Y 96</span><span>W 936</span><span>H 420</span></div></div>
+          </aside>
+        </div>
+      </div>
+      <div class="concept-notes">
+        <div><strong>What changes</strong><span>Tabs reduce rail clutter; the inspector floats with a soft shadow and warmer paper surfaces.</span></div>
+        <div><strong>Best for</strong><span>Template-led creators who switch between slides, layouts and assets often.</span></div>
+      </div>
+    </section>
+
+    <section class="concept">
+      <div class="concept-head">
+        <span class="concept-num">03</span>
+        <div><h2>Night Rail</h2><p>A dark left rail for clear separation from the canvas, paired with a light inspector. The accent shifts to a calm mint for active states.</p></div>
+        <span class="concept-tag">Focus mode</span>
+      </div>
+      <div class="frame v-night">
+        <div class="frame-top">
+          <span class="frame-dots"><i></i><i></i><i></i></span>
+          <span class="frame-title">Launch carousel <span>· 1080 × 1350</span></span>
+          <span class="frame-spacer"></span>
+          <span class="frame-pill">Saved</span>
+        </div>
+        <div class="frame-body">
+          <aside class="rail">
+            <div class="rail-head"><strong>Slides</strong><button type="button" aria-label="Add slide">+</button></div>
+            <div class="rail-list">
+              <div class="rail-thumb active">
+                <div class="mini-canvas theme-night">
+                  <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span>01</span></div>
+                  <div><p class="mini-title">Turn one idea into a carousel.</p><div class="mini-rule"></div></div>
+                  <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01</span></div>
+                </div>
+                <div class="rail-label"><strong>Cover</strong><span>01</span></div>
+              </div>
+              <div class="rail-thumb">
+                <div class="mini-canvas theme-field-notes">
+                  <div class="mini-top"><span class="mini-kicker">THE PROBLEM</span><span>02</span></div>
+                  <div><p class="mini-title">Most carousels explain too much.</p></div>
+                  <div class="mini-bottom"><span class="mini-rule"></span><span>02</span></div>
+                </div>
+                <div class="rail-label"><strong>Statement</strong><span>02</span></div>
+              </div>
+            </div>
+            <div class="rail-footer">2 of 5 slides</div>
+          </aside>
+          <div class="stage">
+            <div class="mini-canvas theme-night">
+              <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span>01 / 05</span></div>
+              <div><p class="mini-title">Turn one idea into a carousel people finish.</p><p class="mini-sub">A quiet editor for creators who care about clarity, pace and a clean final export.</p><div class="mini-rule"></div></div>
+              <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01 / 05</span></div>
+            </div>
+          </div>
+          <aside class="inspector">
+            <div class="tabs"><span class="tab active">Design</span><span class="tab">Theme</span><span class="tab">Layers</span></div>
+            <div class="insp-section"><h3>Theme</h3><div class="select"><strong>Night Field</strong><span>⌄</span></div></div>
+            <div class="insp-section"><h3>Layout presets</h3><div class="layout-grid"><button class="layout-btn">Cover</button><button class="layout-btn">Statement</button><button class="layout-btn">Chart</button><button class="layout-btn">CTA</button></div></div>
+            <div class="insp-section"><h3>Selection</h3><div class="field-grid"><span>X 72</span><span>Y 96</span><span>W 936</span><span>H 420</span></div></div>
+            <div class="insp-section"><h3>Color</h3><div class="swatches"><i style="background:#F2EFE8"></i><i style="background:#5FD3B4"></i><i style="background:#F0BE72"></i></div></div>
+          </aside>
+        </div>
+      </div>
+      <div class="concept-notes">
+        <div><strong>What changes</strong><span>Dark rail frames the canvas; the inspector stays light for editing contrast.</span></div>
+        <div><strong>Best for</strong><span>Focused editing, dark decks and users who want the canvas to dominate.</span></div>
+      </div>
+    </section>
+
+    <section class="concept">
+      <div class="concept-head">
+        <span class="concept-num">04</span>
+        <div><h2>Icon Dock</h2><p>A compact 58 px icon rail with a flyout panel for slides, layouts and assets. The inspector stays collapsible, giving the canvas the most room.</p></div>
+        <span class="concept-tag">Max canvas</span>
+      </div>
+      <div class="frame v-dock">
+        <div class="frame-top">
+          <span class="frame-dots"><i></i><i></i><i></i></span>
+          <span class="frame-title">Launch carousel <span>· 1080 × 1350</span></span>
+          <span class="frame-spacer"></span>
+          <span class="frame-pill">Saved</span>
+        </div>
+        <div class="frame-body">
+          <aside class="dock" aria-label="Editor tools">
+            <button class="active" type="button" aria-label="Slides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></button>
+            <button type="button" aria-label="Layouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button>
+            <button type="button" aria-label="Assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg></button>
+            <button type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg></button>
+          </aside>
+          <div class="flyout">
+            <h3>Slides</h3>
+            <div class="rail-list">
+              <div class="rail-thumb active">
+                <div class="mini-canvas theme-field-notes">
+                  <div class="mini-top"><span class="mini-kicker">CAROUSEL</span><span>01</span></div>
+                  <div><p class="mini-title">Turn one idea into a carousel.</p></div>
+                  <div class="mini-bottom"><span class="mini-rule"></span><span>01</span></div>
+                </div>
+                <div class="rail-label"><strong>Cover</strong><span>01</span></div>
+              </div>
+              <div class="rail-thumb">
+                <div class="mini-canvas theme-field-notes">
+                  <div class="mini-top"><span class="mini-kicker">PROBLEM</span><span>02</span></div>
+                  <div><p class="mini-title">Most carousels explain too much.</p></div>
+                  <div class="mini-bottom"><span class="mini-rule"></span><span>02</span></div>
+                </div>
+                <div class="rail-label"><strong>Statement</strong><span>02</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="stage">
+            <div class="mini-canvas theme-field-notes">
+              <div class="mini-top"><span class="mini-kicker">LINKEDIN CAROUSEL</span><span>01 / 05</span></div>
+              <div><p class="mini-title">Turn one idea into a carousel people finish.</p><p class="mini-sub">The canvas gets the space. The tools stay one click away.</p><div class="mini-rule"></div></div>
+              <div class="mini-bottom"><span class="mini-pill">postfarm.app</span><span>01 / 05</span></div>
+            </div>
+          </div>
+          <aside class="inspector">
+            <div class="tabs"><span class="tab active">Design</span><span class="tab">Theme</span><span class="tab">Layers</span></div>
+            <div class="insp-section"><h3>Theme</h3><div class="select"><strong>Field Notes</strong><span>⌄</span></div></div>
+            <div class="insp-section"><h3>Selection</h3><div class="field-grid"><span>X 72</span><span>Y 96</span><span>W 936</span><span>H 420</span></div></div>
+            <div class="insp-section"><h3>Typography</h3><div class="select"><strong>Display</strong><span>⌄</span></div></div>
+            <div class="insp-section"><h3>Color</h3><div class="swatches"><i style="background:#101418"></i><i style="background:#146B5A"></i><i style="background:#E0A64B"></i></div></div>
+          </aside>
+        </div>
+      </div>
+      <div class="concept-notes">
+        <div><strong>What changes</strong><span>Icons replace labels until hover/click; a flyout exposes the active panel.</span></div>
+        <div><strong>Best for</strong><span>Power users and smaller screens where the canvas needs room.</span></div>
+      </div>
+    </section>
+
+    <section class="compare">
+      <h2>Comparison and recommendation</h2>
+      <table class="compare-table">
+        <thead><tr><th>Direction</th><th>Left rail</th><th>Inspector</th><th>Density</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Quiet Rail</strong></td><td>White, larger thumbnails, soft active state</td><td>White, clear sections, 13–14 px controls</td><td>Medium</td><td>Default editor; safest refinement</td></tr>
+          <tr><td><strong>Paper Tabs</strong></td><td>Warm, tabs for Slides/Layouts/Assets</td><td>Floating card with soft shadow</td><td>Medium</td><td>Creators who switch between content and assets</td></tr>
+          <tr><td><strong>Night Rail</strong></td><td>Dark, high contrast, mint active state</td><td>Light, clean editing surface</td><td>Medium-high</td><td>Focus mode and dark decks</td></tr>
+          <tr><td><strong>Icon Dock</strong></td><td>58 px icons + flyout</td><td>Collapsible, dense</td><td>Low chrome</td><td>Maximum canvas and power users</td></tr>
+        </tbody>
+      </table>
+      <div class="recommendation"><strong>Recommendation</strong><span>Start with <strong>Quiet Rail</strong>. It fixes the current type and color problems without changing the mental model. Borrow the Paper Tabs section headers and the Icon Dock collapse behavior later, after the MVP.</span></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Postfarm · sidebar exploration · mock only</span>
+    <span>Self-hosted Inter; no external requests.</span>
+  </footer>
+</body>
+</html>

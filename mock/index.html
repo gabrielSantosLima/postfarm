@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postfarm — M2 mock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <input id="importInput" type="file" accept=".postfarm,.json,application/json" hidden>
+
+  <dialog id="newDeckDialog" class="dialog">
+    <form id="newDeckForm" class="dialog-form">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Library</p>
+          <h2>New deck</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <label class="field">
+        <span class="label">Deck name</span>
+        <input class="input" name="name" value="Untitled carousel" maxlength="80" required autocomplete="off">
+      </label>
+      <fieldset class="fieldset">
+        <legend class="label">Canvas</legend>
+        <label class="radio-row">
+          <input type="radio" name="canvas" value="4:5" checked>
+          <span><strong>1080 × 1350</strong><small>Portrait · 4:5</small></span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="canvas" value="1:1">
+          <span><strong>1080 × 1080</strong><small>Square · 1:1</small></span>
+        </label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create deck</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="exportDialog" class="dialog">
+    <form id="exportForm" class="dialog-form">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Export</p>
+          <h2>Download mock</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="muted">This mock downloads a JSON manifest so the flow can be tested. The final app renders PNGs at 1× and 2×.</p>
+      <fieldset class="fieldset">
+        <legend class="label">Scope</legend>
+        <label class="radio-row"><input type="radio" name="scope" value="current" checked><span><strong>Current slide</strong><small>One slide</small></span></label>
+        <label class="radio-row"><input type="radio" name="scope" value="all"><span><strong>All slides</strong><small>Whole deck</small></span></label>
+      </fieldset>
+      <fieldset class="fieldset">
+        <legend class="label">Scale</legend>
+        <label class="radio-row"><input type="radio" name="scale" value="1x" checked><span><strong>1×</strong><small>Canvas size</small></span></label>
+        <label class="radio-row"><input type="radio" name="scale" value="2x"><span><strong>2×</strong><small>Retina-ready</small></span></label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary">Export</button>
+      </div>
+      <div id="exportProgress" class="export-progress" hidden>
+        <div class="export-progress-bar"><span></span></div>
+        <p class="muted">Preparing mock export…</p>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="previewDialog" class="dialog preview-dialog">
+    <div class="preview-head">
+      <div>
+        <p class="eyebrow">Preview</p>
+        <h2 id="previewTitle">Deck preview</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close preview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="previewStage" class="preview-stage"></div>
+    <div class="preview-nav">
+      <button type="button" class="icon-btn" id="previewPrev" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <span id="previewCounter" class="caption"></span>
+      <button type="button" class="icon-btn" id="previewNext" aria-label="Next slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
