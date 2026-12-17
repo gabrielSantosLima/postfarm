@@ -90,13 +90,13 @@ Rules:
 
 | Role | Target family | Preview fallback | Notes |
 | --- | --- | --- | --- |
-| UI and body | Manrope | system-ui | Self-host woff2 in production; verify OFL license file |
+| UI and body | Inter | system-ui | Self-host woff2 in production; OFL license in `mock/fonts/OFL.txt` |
 | Editorial display | Fraunces | Georgia | Only the Editorial theme uses a serif display |
 | Data labels | IBM Plex Mono | ui-monospace | Charts, slide numbers, measurements |
 
-The preview uses system fallbacks so it opens from disk with no network request.
-Production must self-host the selected files and must not depend on a visitor’s
-installed fonts.
+The preview uses a system fallback; the interactive mock self-hosts Inter from
+`mock/fonts/InterVariable.woff2`. Production must self-host the selected files and
+must not depend on a visitor’s installed fonts.
 
 ### 4.2 Scale
 
@@ -127,7 +127,7 @@ Slide themes may override display and body families, but not the app UI scale.
 | Component | Required states / notes |
 | --- | --- |
 | Button | primary, secondary, ghost, danger, disabled, focus-visible, loading |
-| Icon button | 34 × 34 px target, tooltip, visible focus |
+| Icon button | Material Design icon, 32–34 px target, tooltip, visible focus |
 | Text input | default, hover, focus, error, disabled, placeholder |
 | Select | default, open, focus, disabled |
 | Textarea | resize vertical, error, character guidance |
@@ -176,6 +176,14 @@ Behavior:
   dialogs.
 - At narrow widths the rail and inspector collapse; editing remains
   desktop-first.
+- Center guides appear within 8 px of the slide center while moving an element;
+  the element snaps to center and the inspector exposes Center H / Center V
+  actions.
+
+The interactive mock uses the selected **Quiet Rail** direction: a white 224 px
+rail with larger thumbnails and sentence-case labels, an active thumb with a soft
+green fill and a 3 px inset accent bar, and a 324 px inspector with sentence-case
+section labels.
 
 ### 7.1 Theme picker
 
@@ -292,12 +300,12 @@ same hierarchy in all six.
 
 | Theme | Background | Surface | Text | Accent | Accent alt | Type | Radius | Pattern |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Field Notes | `#F7F5F0` | `#FFFFFF` | `#101418` | `#146B5A` | `#E0A64B` | Manrope | 12 | none |
-| Ripe | `#F0C77E` | `#E0A64B` | `#101418` | `#146B5A` | `#7A4B12` | Manrope | 4 | none |
-| Mint Grid | `#D9E4DF` | `#F2F7F4` | `#101418` | `#146B5A` | `#E0A64B` | Manrope | 8 | 18 px grid |
-| Night Field | `#0B0F0E` | `#121816` | `#F2EFE8` | `#5FD3B4` | `#F0BE72` | Manrope | 16 | none |
-| Editorial | `#F7F5F0` | `#FFFFFF` | `#101418` | `#101418` | `#146B5A` | Fraunces + Manrope | 0 | none |
-| Signal | `#FFFFFF` | `#F7F8F7` | `#101418` | `#146B5A` | `#E0A64B` | Manrope | 10 | none |
+| Field Notes | `#F7F5F0` | `#FFFFFF` | `#101418` | `#146B5A` | `#E0A64B` | Inter | 12 | none |
+| Ripe | `#F0C77E` | `#E0A64B` | `#101418` | `#146B5A` | `#7A4B12` | Inter | 4 | none |
+| Mint Grid | `#D9E4DF` | `#F2F7F4` | `#101418` | `#146B5A` | `#E0A64B` | Inter | 8 | 18 px grid |
+| Night Field | `#0B0F0E` | `#121816` | `#F2EFE8` | `#5FD3B4` | `#F0BE72` | Inter | 16 | none |
+| Editorial | `#F7F5F0` | `#FFFFFF` | `#101418` | `#101418` | `#146B5A` | Fraunces + Inter | 0 | none |
+| Signal | `#FFFFFF` | `#F7F8F7` | `#101418` | `#146B5A` | `#E0A64B` | Inter | 10 | none |
 
 ### 8.1 Chart palettes
 
