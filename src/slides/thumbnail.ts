@@ -78,7 +78,8 @@ function renderElement(
       const preserve = element.fit === "contain" ? "xMidYMid meet" : "xMidYMid slice";
       return `<g opacity="${opacity}"><defs><clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}"/></clipPath></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${theme.border}"/><image href="${escapeXml(dataUrl)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${preserve}" clip-path="url(#${clipId})"/></g>`;
     }
-    return `<g opacity="${opacity}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${theme.border}"/><path d="M${x + w * 0.1} ${y + h * 0.8} L${x + w * 0.38} ${y + h * 0.48} L${x + w * 0.58} ${y + h * 0.68} L${x + w * 0.78} ${y + h * 0.38} L${x + w * 0.92} ${y + h * 0.8} Z" fill="${theme.muted}" opacity="0.35"/><text x="${x + w / 2}" y="${y + h / 2 + 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${Math.max(14, Math.min(w, h) * 0.12)}" font-weight="700" fill="${theme.bg}">Image</text></g>`;
+    const labelSize = Math.max(16, Math.min(w, h) * 0.075);
+    return `<g opacity="${opacity}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${theme.border}"/><rect x="${x + w * 0.04}" y="${y + h * 0.06}" width="${w * 0.92}" height="${h * 0.88}" rx="${Math.max(4, radius * 0.6)}" fill="${theme.bg}" opacity="0.35"/><path d="M${x + w * 0.14} ${y + h * 0.68} L${x + w * 0.38} ${y + h * 0.44} L${x + w * 0.56} ${y + h * 0.6} L${x + w * 0.72} ${y + h * 0.38} L${x + w * 0.88} ${y + h * 0.68} Z" fill="${theme.muted}" opacity="0.32"/><text x="${x + w / 2}" y="${y + h * 0.84}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${labelSize}" font-weight="700" fill="${theme.muted}">Image missing</text></g>`;
   }
 
   if (element.type === "chart") {

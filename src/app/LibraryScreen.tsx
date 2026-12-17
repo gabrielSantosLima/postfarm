@@ -42,6 +42,19 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
 });
 
+function relativeUpdated(iso: string): string {
+  const time = new Date(iso).getTime();
+  if (Number.isNaN(time)) return "";
+  const diff = Math.max(0, Date.now() - time);
+  if (diff < 60_000) return en.library.updatedJustNow;
+  if (diff < 3_600_000) return en.library.updatedMinutesAgo(Math.floor(diff / 60_000));
+  if (diff < 86_400_000) return en.library.updatedHoursAgo(Math.floor(diff / 3_600_000));
+  if (diff < 7 * 86_400_000) {
+    return en.library.updatedDaysAgo(Math.floor(diff / 86_400_000));
+  }
+  return dateFormatter.format(new Date(iso));
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
   return en.library.loadError;
@@ -56,6 +69,10 @@ export function LibraryScreen() {
   const [renameTarget, setRenameTarget] = useState<Deck | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Deck | null>(null);
   const [importing, setImporting] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"updated" | "name">("updated");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [dragOver, setDragOver] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
 
   const refreshThumbnailsForDeck = useCallback(async (deck: Deck) => {
@@ -211,8 +228,44 @@ export function LibraryScreen() {
     }
   }
 
+  const visibleCards = [...cards]
+    .filter(({ deck }) => deck.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => {
+      if (sortBy === "name") return a.deck.name.localeCompare(b.deck.name);
+      return b.deck.updatedAt.localeCompare(a.deck.updatedAt);
+    });
+
   return (
-    <div className="library-page">
+    <div
+      className="library-page"
+      onDragEnter={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDragOver(true);
+      }}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setDragOver(false);
+        }
+      }}
+      onDrop={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDragOver(false);
+        const file = event.dataTransfer.files?.[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".postfarm")) {
+          showToast(en.toast.importFailed, "error");
+          return;
+        }
+        void handleImportFile(file);
+      }}
+    >
       <header className="library-header">
         <div className="library-brand">
           <img src={logoUrl} alt="" className="brand-mark" width={34} height={34} />
@@ -252,9 +305,16 @@ export function LibraryScreen() {
         <p className="library-subtitle">{en.library.subtitle}</p>
 
         {loading ? (
-          <div className="library-state" role="status">
-            <span className="spinner" aria-hidden="true" />
-            <p>{en.library.loading}</p>
+          <div className="skeleton-grid" role="status" aria-label={en.library.loading}>
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="skeleton-card" aria-hidden="true">
+                <div className="skeleton-cover" />
+                <div className="skeleton-lines">
+                  <div className="skeleton-line" />
+                  <div className="skeleton-line short" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : loadError ? (
           <div className="library-state library-state-error" role="alert">
@@ -275,9 +335,61 @@ export function LibraryScreen() {
             </Button>
           </div>
         ) : (
-          <section className="deck-grid" aria-label={en.library.title}>
-            {cards.map(({ deck, coverUrl, missingCount }) => (
-              <article className="deck-card" key={deck.id}>
+          <>
+            <div className="library-toolbar">
+              <label className="search-wrap">
+                <Icon name="search" size={15} />
+                <input
+                  className="input"
+                  type="search"
+                  value={query}
+                  placeholder={en.library.searchPlaceholder}
+                  aria-label={en.library.searchLabel}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <div className="spacer" />
+              <select
+                className="input select"
+                aria-label={en.library.sortLabel}
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value as "updated" | "name")}
+              >
+                <option value="updated">{en.library.sortUpdated}</option>
+                <option value="name">{en.library.sortName}</option>
+              </select>
+              <div className="view-toggle" role="group" aria-label={en.library.viewLabel}>
+                <IconButton
+                  icon="gridView"
+                  label={en.library.gridView}
+                  aria-pressed={view === "grid"}
+                  onClick={() => setView("grid")}
+                />
+                <IconButton
+                  icon="list"
+                  label={en.library.listView}
+                  aria-pressed={view === "list"}
+                  onClick={() => setView("list")}
+                />
+              </div>
+            </div>
+
+            {visibleCards.length === 0 ? (
+              <div className="library-state">
+                <Icon name="search" size={28} />
+                <h2>{en.library.noMatchesTitle}</h2>
+                <p>{en.library.noMatchesBody}</p>
+                <Button variant="secondary" onClick={() => setQuery("")}>
+                  {en.library.clearSearch}
+                </Button>
+              </div>
+            ) : (
+              <section
+                className={`deck-grid${view === "list" ? " list-view" : ""}`}
+                aria-label={en.library.title}
+              >
+                {visibleCards.map(({ deck, coverUrl, missingCount }) => (
+                  <article className="deck-card" key={deck.id}>
                 <button
                   type="button"
                   className="deck-cover"
@@ -306,7 +418,7 @@ export function LibraryScreen() {
                   </div>
                   <p className="deck-sub">
                     {en.library.slides(deck.slides.length)} · {en.library.updated}{" "}
-                    {dateFormatter.format(new Date(deck.updatedAt))}
+                    {relativeUpdated(deck.updatedAt)}
                   </p>
                   <div className="deck-actions" aria-label={en.library.cardActions}>
                     <IconButton
@@ -333,10 +445,21 @@ export function LibraryScreen() {
                   </div>
                 </div>
               </article>
-            ))}
-          </section>
+                ))}
+              </section>
+            )}
+          </>
         )}
       </main>
+
+      {dragOver ? (
+        <div className="library-drop-overlay">
+          <div className="library-drop-panel">
+            <Icon name="upload" size={28} />
+            <span>{en.library.dropImport}</span>
+          </div>
+        </div>
+      ) : null}
 
       <NewDeckDialog
         open={createOpen}
