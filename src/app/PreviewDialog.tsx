@@ -50,6 +50,7 @@ export function PreviewDialog({
 
   const slide = deck.slides[index];
   if (!slide) return null;
+  const progress = ((index + 1) / Math.max(deck.slides.length, 1)) * 100;
 
   return (
     <div
@@ -67,10 +68,14 @@ export function PreviewDialog({
         ref={dialogRef}
       >
         <div className="preview-head">
-          <h2>
-            {en.editor.previewTitle} · {deck.name}
-          </h2>
+          <div className="preview-title">
+            <span className="eyebrow">{en.editor.previewTitle}</span>
+            <h2>{deck.name}</h2>
+          </div>
           <IconButton icon="close" label={en.editor.previewClose} onClick={onClose} />
+        </div>
+        <div className="preview-progress" aria-hidden="true">
+          <span style={{ width: `${progress}%` }} />
         </div>
         <div className="preview-stage">
           <SlideView
@@ -87,7 +92,7 @@ export function PreviewDialog({
             disabled={index <= 0}
             onClick={() => setIndex((current) => Math.max(0, current - 1))}
           />
-          <span aria-live="polite">
+          <span className="preview-counter" aria-live="polite">
             {index + 1} / {deck.slides.length}
           </span>
           <IconButton
@@ -96,6 +101,7 @@ export function PreviewDialog({
             disabled={index >= deck.slides.length - 1}
             onClick={() => setIndex((current) => Math.min(deck.slides.length - 1, current + 1))}
           />
+          <span className="preview-hint">← → navigate · Esc close</span>
         </div>
       </div>
     </div>
