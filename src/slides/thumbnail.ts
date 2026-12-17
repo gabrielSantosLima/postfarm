@@ -50,6 +50,7 @@ function renderElement(
   deck: Deck,
   slideIndex: number,
   slideCount: number,
+  assetDataUrls: Record<string, string>,
 ): string {
   if (element.visible === false) return "";
   const theme = THEMES[deck.themeId];
@@ -70,7 +71,14 @@ function renderElement(
   }
 
   if (element.type === "image") {
-    return `<g opacity="${opacity}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${element.radius ?? 0}" fill="${theme.border}"/><path d="M${x + w * 0.1} ${y + h * 0.8} L${x + w * 0.38} ${y + h * 0.48} L${x + w * 0.58} ${y + h * 0.68} L${x + w * 0.78} ${y + h * 0.38} L${x + w * 0.92} ${y + h * 0.8} Z" fill="${theme.muted}" opacity="0.35"/></g>`;
+    const dataUrl = assetDataUrls[element.assetId];
+    const radius = element.radius ?? 0;
+    if (dataUrl) {
+      const clipId = `clip-${element.id}`;
+      const preserve = element.fit === "contain" ? "xMidYMid meet" : "xMidYMid slice";
+      return `<g opacity="${opacity}"><defs><clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}"/></clipPath></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${theme.border}"/><image href="${escapeXml(dataUrl)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${preserve}" clip-path="url(#${clipId})"/></g>`;
+    }
+    return `<g opacity="${opacity}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${theme.border}"/><path d="M${x + w * 0.1} ${y + h * 0.8} L${x + w * 0.38} ${y + h * 0.48} L${x + w * 0.58} ${y + h * 0.68} L${x + w * 0.78} ${y + h * 0.38} L${x + w * 0.92} ${y + h * 0.8} Z" fill="${theme.muted}" opacity="0.35"/><text x="${x + w / 2}" y="${y + h / 2 + 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${Math.max(14, Math.min(w, h) * 0.12)}" font-weight="700" fill="${theme.bg}">Image</text></g>`;
   }
 
   if (element.type === "chart") {
@@ -155,7 +163,11 @@ function presetColor(preset: string, theme: (typeof THEMES)[Deck["themeId"]]): s
   return theme.text;
 }
 
-export function renderSlideThumbnailDataUrl(deck: Deck, slideIndex: number): string {
+export function renderSlideThumbnailDataUrl(
+  deck: Deck,
+  slideIndex: number,
+  assetDataUrls: Record<string, string> = {},
+): string {
   const slide: Slide | undefined = deck.slides[slideIndex];
   const theme = THEMES[deck.themeId];
   const W = deck.canvas.width;
@@ -164,7 +176,9 @@ export function renderSlideThumbnailDataUrl(deck: Deck, slideIndex: number): str
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${theme.bg}"/></svg>`)}`;
   }
   const elements = slide.elements
-    .map((element) => renderElement(element, deck, slideIndex, deck.slides.length))
+    .map((element) =>
+      renderElement(element, deck, slideIndex, deck.slides.length, assetDataUrls),
+    )
     .join("");
   const grid = theme.id === "mint"
     ? `<defs><pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="${theme.border}" stroke-width="2"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#grid)"/>`

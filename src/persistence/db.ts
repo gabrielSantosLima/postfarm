@@ -69,3 +69,27 @@ export async function withStore<T>(
 export async function getAllFromStore<T>(storeName: string): Promise<T[]> {
   return withStore<T[]>(storeName, "readonly", (store) => store.getAll());
 }
+
+export async function writeDeckWithAssets(
+  deck: unknown,
+  assets: unknown[],
+): Promise<void> {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction([STORES.assets, STORES.decks], "readwrite");
+    try {
+      const assetStore = transaction.objectStore(STORES.assets);
+      for (const asset of assets) assetStore.put(asset);
+      transaction.objectStore(STORES.decks).put(deck);
+    } catch (error) {
+      transaction.abort();
+      reject(error instanceof Error ? error : new Error("Could not write the imported deck."));
+      return;
+    }
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("Could not write the imported deck."));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("Could not write the imported deck."));
+  });
+}

@@ -5,12 +5,13 @@ import { renameDeck as renameDeckModel, touchDeck } from "../model/decks";
 import type {
   ChartElement,
   Deck,
+  ImageElement,
   ShapeElement,
   Slide,
   SlideElement,
   TextElement,
 } from "../model/types";
-import { createSlideFromLayout, type LayoutId } from "../slides/layouts";
+import { createLayoutElements, createSlideFromLayout, type LayoutId } from "../slides/layouts";
 
 const HISTORY_LIMIT = 50;
 const COALESCE_MS = 700;
@@ -325,6 +326,32 @@ export function createEditorStore(initialDeck: Deck, initialSlide?: string | nul
     },
     addChart(): void {
       addElementAndSelect(createDefaultChart());
+    },
+    addImage(assetId: string, alt: string): void {
+      const element: ImageElement = {
+        id: uid("el"),
+        type: "image",
+        assetId,
+        source: "upload",
+        fit: "cover",
+        focalPoint: { x: 0.5, y: 0.5 },
+        radius: 8,
+        x: 12,
+        y: 20,
+        w: 76,
+        h: 40,
+        alt,
+      };
+      addElementAndSelect(element);
+    },
+    applyLayout(layout: LayoutId): void {
+      const elements = createLayoutElements(layout, uid);
+      updateActiveElements(() => elements);
+      setState({
+        ...state,
+        selectedElementIds: [],
+        inspectorTab: "design",
+      });
     },
     deleteElement(elementId: string): void {
       updateActiveElements((elements) => {

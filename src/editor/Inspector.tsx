@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Badge } from "../components/Badge";
-import { IconButton } from "../components/Button";
+import { Button, IconButton } from "../components/Button";
 import { Field, Select, TextInput } from "../components/Field";
 import { Icon, type IconName } from "../components/Icon";
+import { ThemePicker } from "../components/ThemePicker";
+import { useToast } from "../components/Toast";
 import { en } from "../i18n/en";
+import { createImageAsset } from "../images/repository";
 import { clamp, elementLabel } from "../lib/geometry";
 import type {
   ChartElement,
@@ -11,6 +14,7 @@ import type {
   SlideElement,
   TextElement,
 } from "../model/types";
+import { LAYOUT_IDS } from "../slides/layouts";
 import { THEME_LIST, THEMES } from "../themes/themes";
 import type { EditorState, EditorStore } from "./store";
 
@@ -18,6 +22,15 @@ type InspectorProps = {
   store: EditorStore;
   state: EditorState;
 };
+
+const LAYOUT_LABELS = {
+  cover: en.editor.layoutCover,
+  statement: en.editor.layoutStatement,
+  bullets: en.editor.layoutBullets,
+  chart: en.editor.layoutChart,
+  quote: en.editor.layoutQuote,
+  cta: en.editor.layoutCta,
+} as const;
 
 const PRESET_LABELS: Record<TextElement["preset"], string> = {
   kicker: en.editor.presetKicker,
@@ -119,15 +132,63 @@ function DraftTextarea({
 
 function DesignTab({ store, state }: InspectorProps) {
   const { deck, activeSlideId, selectedElementIds } = state;
+  const { showToast } = useToast();
   const slide = deck.slides.find((item) => item.id === activeSlideId);
   const elements = slide?.elements ?? [];
   const selectedElements = elements.filter((element) => selectedElementIds.includes(element.id));
   const element = selectedElements.length === 1 ? selectedElements[0] : undefined;
   const theme = THEMES[deck.themeId];
   const slideIndex = deck.slides.findIndex((item) => item.id === activeSlideId);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const imageModeRef = useRef<"add" | "replace">("add");
+  const [imageBusy, setImageBusy] = useState(false);
+
+  async function handleImageFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setImageBusy(true);
+    try {
+      const asset = await createImageAsset(file);
+      const fallbackAlt = file.name.replace(/\.[^.]+$/, "");
+      if (imageModeRef.current === "replace") {
+        const current = store
+          .getState()
+          .deck.slides.find((item) => item.id === activeSlideId)
+          ?.elements.find((item) => item.id === element?.id);
+        if (current && current.type === "image") {
+          store.patchElement(
+            current.id,
+            { assetId: asset.id, alt: current.alt || fallbackAlt },
+            { coalesce: false },
+          );
+        } else {
+          store.addImage(asset.id, fallbackAlt);
+        }
+      } else {
+        store.addImage(asset.id, fallbackAlt);
+      }
+      showToast(en.toast.imageAdded, "success");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : en.toast.imageFailed,
+        "error",
+      );
+    } finally {
+      setImageBusy(false);
+      event.target.value = "";
+    }
+  }
 
   return (
     <div className="insp-content">
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="visually-hidden"
+        aria-label={en.editor.chooseImage}
+        onChange={(event) => void handleImageFile(event)}
+      />
       {element ? (
         <section className="insp-section" aria-label={en.editor.selection}>
           <div className="insp-section-head">
@@ -328,6 +389,110 @@ function DesignTab({ store, state }: InspectorProps) {
 
           {element.type === "chart" ? <ChartControls store={store} element={element} /> : null}
 
+          {element.type === "image" ? (
+            <>
+              <div className="insp-field">
+                <span className="field-label">{en.editor.imageSection}</span>
+                <Button
+                  variant="secondary"
+                  icon="image"
+                  disabled={imageBusy}
+                  onClick={() => {
+                    imageModeRef.current = "replace";
+                    imageInputRef.current?.click();
+                  }}
+                >
+                  {imageBusy ? en.editor.imageLoading : en.editor.replaceImage}
+                </Button>
+              </div>
+              <div className="insp-row">
+                <Field label={en.editor.imageFit} htmlFor="imageFit">
+                  <Select
+                    id="imageFit"
+                    value={element.fit}
+                    onChange={(event) =>
+                      store.patchElement(
+                        element.id,
+                        { fit: event.target.value as "cover" | "contain" },
+                        { coalesce: false },
+                      )
+                    }
+                  >
+                    <option value="cover">{en.editor.fitCover}</option>
+                    <option value="contain">{en.editor.fitContain}</option>
+                  </Select>
+                </Field>
+                <label className="range-field">
+                  <span>
+                    {en.editor.radius}
+                    <strong>{element.radius ?? 0}</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={50}
+                    step={1}
+                    value={element.radius ?? 0}
+                    onChange={(event) =>
+                      store.patchElement(element.id, { radius: Number(event.target.value) })
+                    }
+                  />
+                </label>
+              </div>
+              <label className="range-field">
+                <span>
+                  {en.editor.focalX}
+                  <strong>{Math.round((element.focalPoint?.x ?? 0.5) * 100)}%</strong>
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={element.focalPoint?.x ?? 0.5}
+                  onChange={(event) =>
+                    store.patchElement(element.id, {
+                      focalPoint: {
+                        x: Number(event.target.value),
+                        y: element.focalPoint?.y ?? 0.5,
+                      },
+                    })
+                  }
+                />
+              </label>
+              <label className="range-field">
+                <span>
+                  {en.editor.focalY}
+                  <strong>{Math.round((element.focalPoint?.y ?? 0.5) * 100)}%</strong>
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={element.focalPoint?.y ?? 0.5}
+                  onChange={(event) =>
+                    store.patchElement(element.id, {
+                      focalPoint: {
+                        x: element.focalPoint?.x ?? 0.5,
+                        y: Number(event.target.value),
+                      },
+                    })
+                  }
+                />
+              </label>
+              <Field label={en.editor.imageAlt} htmlFor="imageAlt">
+                <TextInput
+                  id="imageAlt"
+                  value={element.alt}
+                  onChange={(event) =>
+                    store.patchElement(element.id, { alt: event.target.value })
+                  }
+                />
+              </Field>
+            </>
+          ) : null}
+
           <div className="action-row">
             <IconButton
               icon="centerH"
@@ -422,6 +587,20 @@ function DesignTab({ store, state }: InspectorProps) {
           <button
             type="button"
             className="add-btn"
+            title={en.editor.addImage}
+            aria-label={en.editor.addImage}
+            disabled={imageBusy}
+            onClick={() => {
+              imageModeRef.current = "add";
+              imageInputRef.current?.click();
+            }}
+          >
+            <Icon name="image" />
+            <span>Image</span>
+          </button>
+          <button
+            type="button"
+            className="add-btn"
             title={en.editor.addShape}
             aria-label={en.editor.addShape}
             onClick={() => store.addShape()}
@@ -440,6 +619,32 @@ function DesignTab({ store, state }: InspectorProps) {
             <span>Chart</span>
           </button>
         </div>
+      </section>
+
+      <section className="insp-section" aria-label={en.editor.layoutSection}>
+        <p className="insp-title">{en.editor.layoutSection}</p>
+        <div className="layout-grid">
+          {LAYOUT_IDS.map((layout) => (
+            <button
+              key={layout}
+              type="button"
+              className="layout-btn"
+              title={en.editor.applyLayout.replace("{layout}", LAYOUT_LABELS[layout])}
+              onClick={() => store.applyLayout(layout)}
+            >
+              {LAYOUT_LABELS[layout]}
+            </button>
+          ))}
+        </div>
+        <p className="caption">{en.editor.layoutHint}</p>
+      </section>
+
+      <section className="insp-section" aria-label={en.editor.themeLabel}>
+        <p className="insp-title">{en.editor.themeLabel}</p>
+        <ThemePicker
+          value={deck.themeId}
+          onChange={(themeId) => store.setTheme(themeId)}
+        />
       </section>
 
       <section className="insp-section" aria-label={en.editor.slideSection}>

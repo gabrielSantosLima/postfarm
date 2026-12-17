@@ -9,13 +9,12 @@ import {
 import { Icon } from "../components/Icon";
 import { clamp, MIN_ELEMENT_SIZE } from "../lib/geometry";
 import type {
-  ChartElement,
   Deck,
   Slide,
   SlideElement,
   TextElement,
 } from "../model/types";
-import { THEMES } from "../themes/themes";
+import { ChartGraphic } from "../slides/ChartGraphic";
 import type { EditorStore } from "./store";
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -42,6 +41,7 @@ type SlideStageProps = {
   store: EditorStore;
   selectedIds: string[];
   editingId: string | null;
+  assetUrls: Record<string, string>;
   onEditingChange: (id: string | null) => void;
 };
 
@@ -85,89 +85,6 @@ function displayText(element: TextElement, slideIndex: number, slideCount: numbe
     return `${String(slideIndex + 1).padStart(2, "0")} / ${String(slideCount).padStart(2, "0")}`;
   }
   return element.text;
-}
-
-function ChartView({ element, deck }: { element: ChartElement; deck: Deck }) {
-  const theme = THEMES[deck.themeId];
-  const values = element.values.map(Number).filter((value) => Number.isFinite(value));
-  const labels = element.labels;
-  const max = Math.max(...values, 1);
-
-  if (element.chart === "stat") {
-    return (
-      <div className="stage-chart-stat">
-        <span>{values[0] ?? 0}%</span>
-        <small>{labels[0] ?? ""}</small>
-      </div>
-    );
-  }
-
-  if (element.chart === "line") {
-    const points = values
-      .map((value, index) => {
-        const x = values.length === 1 ? 50 : (index / (values.length - 1)) * 100;
-        const y = 50 - (value / max) * 40;
-        return `${x},${y}`;
-      })
-      .join(" ");
-    return (
-      <svg className="stage-chart-svg" viewBox="0 0 100 60" preserveAspectRatio="none" role="img" aria-label={element.title || "Line chart"}>
-        <line x1="0" y1="50" x2="100" y2="50" stroke={theme.border} strokeWidth="0.6" />
-        <polyline points={points} fill="none" stroke={theme.chart[0]} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        {values.map((value, index) => {
-          const x = values.length === 1 ? 50 : (index / (values.length - 1)) * 100;
-          const y = 50 - (value / max) * 40;
-          return <circle key={index} cx={x} cy={y} r="1.6" fill={theme.chart[1]} />;
-        })}
-      </svg>
-    );
-  }
-
-  if (element.chart === "donut") {
-    const total = values.reduce((sum, value) => sum + Math.max(0, value), 0) || 1;
-    const first = Math.max(0, values[0] ?? 0);
-    const circumference = 2 * Math.PI * 20;
-    const dash = (first / total) * circumference;
-    return (
-      <svg className="stage-chart-svg stage-chart-svg-contained" viewBox="0 0 100 60" role="img" aria-label={element.title || "Donut chart"}>
-        <circle cx="50" cy="30" r="20" fill="none" stroke={theme.border} strokeWidth="11" />
-        <circle
-          cx="50"
-          cy="30"
-          r="20"
-          fill="none"
-          stroke={theme.chart[0]}
-          strokeWidth="11"
-          strokeDasharray={`${dash} ${circumference - dash}`}
-          transform="rotate(-90 50 30)"
-        />
-        <text x="50" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill={theme.text}>
-          {Math.round((first / total) * 100)}%
-        </text>
-      </svg>
-    );
-  }
-
-  const count = values.length || 1;
-  const barWidth = 100 / count;
-  return (
-    <svg className="stage-chart-svg" viewBox="0 0 100 60" preserveAspectRatio="none" role="img" aria-label={element.title || "Bar chart"}>
-      <line x1="0" y1="50" x2="100" y2="50" stroke={theme.border} strokeWidth="0.6" />
-      {values.map((value, index) => {
-        const height = (Math.max(0, value) / max) * 40;
-        return (
-          <rect
-            key={index}
-            x={index * barWidth + 2}
-            y={50 - height}
-            width={Math.max(barWidth - 4, 1)}
-            height={height}
-            fill={theme.chart[index % theme.chart.length] ?? theme.accent}
-          />
-        );
-      })}
-    </svg>
-  );
 }
 
 function EditableText({
@@ -242,6 +159,7 @@ export function SlideStage({
   store,
   selectedIds,
   editingId,
+  assetUrls,
   onEditingChange,
 }: SlideStageProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -420,7 +338,7 @@ export function SlideStage({
       body = (
         <div className="stage-el-chart">
           {element.title ? <div className="stage-chart-title">{element.title}</div> : null}
-          <ChartView element={element} deck={deck} />
+          <ChartGraphic element={element} deck={deck} />
           {element.chart !== "stat" ? (
             <div className="stage-chart-labels">
               {element.labels.map((label, index) => (
@@ -431,12 +349,31 @@ export function SlideStage({
         </div>
       );
     } else {
-      body = (
-        <div className="stage-el-image">
-          <Icon name="image" size={22} />
-          <span>Image</span>
-        </div>
-      );
+      const url = assetUrls[element.assetId];
+      if (url) {
+        const focalX = element.focalPoint ? element.focalPoint.x * 100 : 50;
+        const focalY = element.focalPoint ? element.focalPoint.y * 100 : 50;
+        body = (
+          <img
+            className="stage-el-image-content"
+            src={url}
+            alt={element.alt}
+            draggable={false}
+            style={{
+              objectFit: element.fit,
+              objectPosition: `${focalX}% ${focalY}%`,
+              borderRadius: `${element.radius ?? 0}px`,
+            }}
+          />
+        );
+      } else {
+        body = (
+          <div className="stage-el-image">
+            <Icon name="image" size={22} />
+            <span>Image</span>
+          </div>
+        );
+      }
     }
 
     return (

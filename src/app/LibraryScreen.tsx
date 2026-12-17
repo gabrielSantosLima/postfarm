@@ -6,7 +6,15 @@ import { Dialog } from "../components/Dialog";
 import { Field, TextInput } from "../components/Field";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
+import { exportPostfarmBlob, importPostfarmBlob } from "../files/postfarm";
 import { en } from "../i18n/en";
+import {
+  collectAssetIds,
+  createAssetId,
+  loadDeckAssetDataUrls,
+} from "../images/repository";
+import { downloadBlob, slugify } from "../lib/download";
+import { uid } from "../lib/id";
 import {
   CANVAS_SIZES,
   cloneDeck,
@@ -14,7 +22,9 @@ import {
   type CanvasChoice,
 } from "../model/decks";
 import type { Deck } from "../model/types";
-import { deleteDeck, listDecks, putDeck } from "../persistence/decks";
+import { getAsset } from "../persistence/assets";
+import { writeDeckWithAssets } from "../persistence/db";
+import { deleteDeck, getDeck, listDecks, putDeck } from "../persistence/decks";
 import { ensureSampleDeck } from "../persistence/seed";
 import { deleteDeckThumbnails, refreshDeckThumbnails } from "../persistence/thumbnails";
 import { renderSlideThumbnailDataUrl } from "../slides/thumbnail";
@@ -23,6 +33,7 @@ import { navigate } from "./router";
 type DeckCard = {
   deck: Deck;
   coverUrl: string | null;
+  missingCount: number;
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
@@ -44,6 +55,15 @@ export function LibraryScreen() {
   const [createOpen, setCreateOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<Deck | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Deck | null>(null);
+  const [importing, setImporting] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const refreshThumbnailsForDeck = useCallback(async (deck: Deck) => {
+    const dataUrls = await loadDeckAssetDataUrls(deck);
+    return refreshDeckThumbnails(deck, (targetDeck, index) =>
+      renderSlideThumbnailDataUrl(targetDeck, index, dataUrls),
+    );
+  }, []);
 
   const loadLibrary = useCallback(async () => {
     setLoading(true);
@@ -53,8 +73,12 @@ export function LibraryScreen() {
       const decks = await listDecks();
       const loadedCards = await Promise.all(
         decks.map(async (deck) => {
-          const urls = await refreshDeckThumbnails(deck, renderSlideThumbnailDataUrl);
-          return { deck, coverUrl: urls[0] ?? null };
+          const dataUrls = await loadDeckAssetDataUrls(deck);
+          const urls = await refreshDeckThumbnails(deck, (targetDeck, index) =>
+            renderSlideThumbnailDataUrl(targetDeck, index, dataUrls),
+          );
+          const missingCount = collectAssetIds(deck).length - Object.keys(dataUrls).length;
+          return { deck, coverUrl: urls[0] ?? null, missingCount };
         }),
       );
       setCards(loadedCards);
@@ -76,7 +100,7 @@ export function LibraryScreen() {
     try {
       const deck = createDeck(name, canvas);
       await putDeck(deck);
-      await refreshDeckThumbnails(deck, renderSlideThumbnailDataUrl);
+      await refreshThumbnailsForDeck(deck);
       setCreateOpen(false);
       showToast(en.toast.deckCreated, "success");
       navigate({ name: "editor", deckId: deck.id });
@@ -107,11 +131,71 @@ export function LibraryScreen() {
     try {
       const copy = cloneDeck(deck);
       await putDeck(copy);
-      await refreshDeckThumbnails(copy, renderSlideThumbnailDataUrl);
+      await refreshThumbnailsForDeck(copy);
       showToast(en.toast.deckDuplicated, "success");
       await loadLibrary();
     } catch (error) {
       showToast(errorMessage(error), "error");
+    }
+  }
+
+  async function handleExportFile(deck: Deck) {
+    try {
+      const blob = await exportPostfarmBlob(deck);
+      downloadBlob(blob, `${slugify(deck.name)}.postfarm`);
+      showToast(en.toast.postfarmExportDone, "success");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      showToast(
+        message ? `${en.toast.postfarmExportFailed} ${message}` : en.toast.postfarmExportFailed,
+        "error",
+      );
+    }
+  }
+
+  async function handleImportFile(file: File) {
+    setImporting(true);
+    try {
+      const { deck, assets } = await importPostfarmBlob(file);
+      const collision = await getDeck(deck.id);
+      const timestamp = new Date().toISOString();
+      const assetIdMap = new Map<string, string>();
+      const assetsToWrite = [];
+      for (const asset of assets) {
+        let nextId = asset.id;
+        if (await getAsset(asset.id)) {
+          nextId = createAssetId();
+          assetIdMap.set(asset.id, nextId);
+        }
+        assetsToWrite.push({ ...asset, id: nextId });
+      }
+      const remappedSlides = assetIdMap.size
+        ? deck.slides.map((slide) => ({
+            ...slide,
+            elements: slide.elements.map((element) =>
+              element.type === "image" && assetIdMap.has(element.assetId)
+                ? { ...element, assetId: assetIdMap.get(element.assetId) ?? element.assetId }
+                : element,
+            ),
+          }))
+        : deck.slides;
+      const deckToSave: Deck = {
+        ...deck,
+        slides: remappedSlides,
+        ...(collision ? { id: uid("deck"), createdAt: timestamp, updatedAt: timestamp } : {}),
+      };
+      await writeDeckWithAssets(deckToSave, assetsToWrite);
+      await refreshThumbnailsForDeck(deckToSave);
+      showToast(en.toast.importDone, "success");
+      await loadLibrary();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      showToast(
+        message ? `${en.toast.importFailed} ${message}` : en.toast.importFailed,
+        "error",
+      );
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -137,9 +221,31 @@ export function LibraryScreen() {
             <h1>{en.library.title}</h1>
           </div>
         </div>
-        <Button variant="primary" icon="add" onClick={() => setCreateOpen(true)}>
-          {en.library.newCarousel}
-        </Button>
+        <div className="library-actions">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".postfarm,application/zip"
+            className="visually-hidden"
+            aria-label={en.library.importFile}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void handleImportFile(file);
+            }}
+          />
+          <Button
+            variant="secondary"
+            icon="upload"
+            disabled={importing}
+            onClick={() => importInputRef.current?.click()}
+          >
+            {importing ? en.library.importing : en.library.importFile}
+          </Button>
+          <Button variant="primary" icon="add" onClick={() => setCreateOpen(true)}>
+            {en.library.newCarousel}
+          </Button>
+        </div>
       </header>
 
       <main className="library-scroll">
@@ -170,7 +276,7 @@ export function LibraryScreen() {
           </div>
         ) : (
           <section className="deck-grid" aria-label={en.library.title}>
-            {cards.map(({ deck, coverUrl }) => (
+            {cards.map(({ deck, coverUrl, missingCount }) => (
               <article className="deck-card" key={deck.id}>
                 <button
                   type="button"
@@ -191,7 +297,12 @@ export function LibraryScreen() {
                     <h2 className="deck-name" title={deck.name}>
                       {deck.name}
                     </h2>
-                    <Badge>{deck.canvas.width === deck.canvas.height ? "1:1" : "4:5"}</Badge>
+                    <div className="deck-badges">
+                      {missingCount > 0 ? (
+                        <Badge tone="warning">{en.library.missingImage}</Badge>
+                      ) : null}
+                      <Badge>{deck.canvas.width === deck.canvas.height ? "1:1" : "4:5"}</Badge>
+                    </div>
                   </div>
                   <p className="deck-sub">
                     {en.library.slides(deck.slides.length)} · {en.library.updated}{" "}
@@ -207,6 +318,11 @@ export function LibraryScreen() {
                       icon="duplicate"
                       label={en.library.duplicate}
                       onClick={() => void handleDuplicate(deck)}
+                    />
+                    <IconButton
+                      icon="download"
+                      label={en.library.exportFile}
+                      onClick={() => void handleExportFile(deck)}
                     />
                     <IconButton
                       icon="delete"

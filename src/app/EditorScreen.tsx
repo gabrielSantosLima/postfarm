@@ -15,13 +15,20 @@ import { useToast } from "../components/Toast";
 import { Inspector } from "../editor/Inspector";
 import { SlideStage } from "../editor/SlideStage";
 import { createEditorStore, useEditorStore, type EditorStore } from "../editor/store";
+import { ExportDialog } from "../export/ExportDialog";
 import { en } from "../i18n/en";
+import {
+  collectAssetIds,
+  loadDeckAssetUrls,
+  revokeBlobUrls,
+} from "../images/repository";
 import type { Deck } from "../model/types";
 import { getDeck, putDeck } from "../persistence/decks";
 import { loadPreferences, savePreferences } from "../persistence/prefs";
 import { refreshDeckThumbnails } from "../persistence/thumbnails";
 import { renderSlideThumbnailDataUrl } from "../slides/thumbnail";
 import { THEMES } from "../themes/themes";
+import { PreviewDialog } from "./PreviewDialog";
 import { navigate } from "./router";
 
 type EditorScreenProps = {
@@ -97,7 +104,10 @@ export function EditorScreen({ deckId }: EditorScreenProps) {
 
 const SAVE_DEBOUNCE_MS = 600;
 
-function useAutosave(store: EditorStore) {
+function useAutosave(
+  store: EditorStore,
+  assetDataUrlsRef: { current: Record<string, string> },
+) {
   const deckRef = useRef(store.getState().deck);
   const pendingRef = useRef(false);
   const timerRef = useRef<number | null>(null);
@@ -121,7 +131,10 @@ function useAutosave(store: EditorStore) {
       const deckToSave = deckRef.current;
       try {
         await putDeck(deckToSave);
-        await refreshDeckThumbnails(deckToSave, renderSlideThumbnailDataUrl);
+        const dataUrls = assetDataUrlsRef.current;
+        await refreshDeckThumbnails(deckToSave, (targetDeck, index) =>
+          renderSlideThumbnailDataUrl(targetDeck, index, dataUrls),
+        );
         store.markSaved();
       } catch (error) {
         pendingRef.current = true;
@@ -146,7 +159,7 @@ function useAutosave(store: EditorStore) {
         void putDeck(deckRef.current);
       }
     };
-  }, [store]);
+  }, [store, assetDataUrlsRef]);
 
   const flushNow = useCallback(async () => {
     if (timerRef.current !== null) {
@@ -176,12 +189,44 @@ function EditorWorkspace({
   );
   const state = useEditorStore(store);
   const { deck, activeSlideId } = state;
-  const { flushNow } = useAutosave(store);
+  const [assetUrls, setAssetUrls] = useState<Record<string, string>>({});
+  const [assetDataUrls, setAssetDataUrls] = useState<Record<string, string>>({});
+  const assetDataUrlsRef = useRef<Record<string, string>>({});
+  assetDataUrlsRef.current = assetDataUrls;
+  const { flushNow } = useAutosave(store, assetDataUrlsRef);
   const [deleteSlideId, setDeleteSlideId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [nameDraft, setNameDraft] = useState(deck.name);
   const [dragSlideId, setDragSlideId] = useState<string | null>(null);
   const [dragOverSlideId, setDragOverSlideId] = useState<string | null>(null);
+  const assetKey = collectAssetIds(deck).join("|");
+
+  useEffect(() => {
+    let cancelled = false;
+    let createdBlobUrls: Record<string, string> = {};
+    loadDeckAssetUrls(store.getState().deck)
+      .then((result) => {
+        if (cancelled) {
+          revokeBlobUrls(result.blobUrls);
+          return;
+        }
+        createdBlobUrls = result.blobUrls;
+        setAssetUrls(result.blobUrls);
+        setAssetDataUrls(result.dataUrls);
+        if (result.missing.length > 0) {
+          showToast(en.library.missingAssets, "error");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) showToast(en.toast.loadFailed, "error");
+      });
+    return () => {
+      cancelled = true;
+      revokeBlobUrls(createdBlobUrls);
+    };
+  }, [assetKey, store, showToast]);
 
   useEffect(() => {
     setNameDraft(deck.name);
@@ -210,8 +255,11 @@ function EditorWorkspace({
   );
   const activeSlide = deck.slides[activeIndex] ?? deck.slides[0];
   const slideUrls = useMemo(
-    () => deck.slides.map((_, index) => renderSlideThumbnailDataUrl(deck, index)),
-    [deck],
+    () =>
+      deck.slides.map((_, index) =>
+        renderSlideThumbnailDataUrl(deck, index, assetDataUrls),
+      ),
+    [deck, assetDataUrls],
   );
 
   const handleEditingChange = useCallback((id: string | null) => {
@@ -220,7 +268,7 @@ function EditorWorkspace({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (document.querySelector(".dialog-backdrop")) return;
+      if (document.querySelector(".dialog-backdrop, .preview-backdrop")) return;
       const target = event.target;
       if (target instanceof HTMLElement) {
         if (target.isContentEditable) return;
@@ -398,6 +446,22 @@ function EditorWorkspace({
         </div>
         <div className="spacer" />
         <Badge tone={saveBadge.tone}>{saveBadge.label}</Badge>
+        <div className="topbar-actions">
+          <Button
+            variant="secondary"
+            icon="preview"
+            onClick={() => setPreviewOpen(true)}
+          >
+            {en.editor.preview}
+          </Button>
+          <Button
+            variant="primary"
+            icon="download"
+            onClick={() => setExportOpen(true)}
+          >
+            {en.editor.export}
+          </Button>
+        </div>
       </header>
 
       <div className="editor-body">
@@ -518,6 +582,7 @@ function EditorWorkspace({
                   store={store}
                   selectedIds={state.selectedElementIds}
                   editingId={editingId}
+                  assetUrls={assetUrls}
                   onEditingChange={handleEditingChange}
                 />
               </div>
@@ -527,6 +592,22 @@ function EditorWorkspace({
 
         <Inspector store={store} state={state} />
       </div>
+
+      {previewOpen ? (
+        <PreviewDialog
+          deck={deck}
+          initialIndex={activeIndex}
+          assetUrls={assetUrls}
+          onClose={() => setPreviewOpen(false)}
+        />
+      ) : null}
+
+      <ExportDialog
+        open={exportOpen}
+        deck={deck}
+        activeSlideId={activeSlideId}
+        onClose={() => setExportOpen(false)}
+      />
 
       <Dialog
         open={deleteSlideId !== null}
