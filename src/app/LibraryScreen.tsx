@@ -1,0 +1,417 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import logoUrl from "../../assets/logo.svg";
+import { Badge } from "../components/Badge";
+import { Button, IconButton } from "../components/Button";
+import { Dialog } from "../components/Dialog";
+import { Field, TextInput } from "../components/Field";
+import { Icon } from "../components/Icon";
+import { useToast } from "../components/Toast";
+import { en } from "../i18n/en";
+import {
+  CANVAS_SIZES,
+  cloneDeck,
+  createDeck,
+  type CanvasChoice,
+} from "../model/decks";
+import type { Deck } from "../model/types";
+import { deleteDeck, listDecks, putDeck } from "../persistence/decks";
+import { ensureSampleDeck } from "../persistence/seed";
+import { deleteDeckThumbnails, refreshDeckThumbnails } from "../persistence/thumbnails";
+import { renderSlideThumbnailDataUrl } from "../slides/thumbnail";
+import { navigate } from "./router";
+
+type DeckCard = {
+  deck: Deck;
+  coverUrl: string | null;
+};
+
+const dateFormatter = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  return en.library.loadError;
+}
+
+export function LibraryScreen() {
+  const { showToast } = useToast();
+  const [cards, setCards] = useState<DeckCard[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [renameTarget, setRenameTarget] = useState<Deck | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Deck | null>(null);
+
+  const loadLibrary = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      await ensureSampleDeck();
+      const decks = await listDecks();
+      const loadedCards = await Promise.all(
+        decks.map(async (deck) => {
+          const urls = await refreshDeckThumbnails(deck, renderSlideThumbnailDataUrl);
+          return { deck, coverUrl: urls[0] ?? null };
+        }),
+      );
+      setCards(loadedCards);
+    } catch (error) {
+      setLoadError(errorMessage(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const initialLoadRef = useRef(false);
+  useEffect(() => {
+    if (initialLoadRef.current) return;
+    initialLoadRef.current = true;
+    void loadLibrary();
+  }, [loadLibrary]);
+
+  async function handleCreate(name: string, canvas: CanvasChoice) {
+    try {
+      const deck = createDeck(name, canvas);
+      await putDeck(deck);
+      await refreshDeckThumbnails(deck, renderSlideThumbnailDataUrl);
+      setCreateOpen(false);
+      showToast(en.toast.deckCreated, "success");
+      navigate({ name: "editor", deckId: deck.id });
+    } catch (error) {
+      showToast(errorMessage(error), "error");
+    }
+  }
+
+  async function handleRename(deck: Deck, name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    if (trimmed === deck.name) {
+      setRenameTarget(null);
+      return;
+    }
+    try {
+      const updated: Deck = { ...deck, name: trimmed, updatedAt: new Date().toISOString() };
+      await putDeck(updated);
+      setRenameTarget(null);
+      showToast(en.toast.deckRenamed, "success");
+      await loadLibrary();
+    } catch (error) {
+      showToast(errorMessage(error), "error");
+    }
+  }
+
+  async function handleDuplicate(deck: Deck) {
+    try {
+      const copy = cloneDeck(deck);
+      await putDeck(copy);
+      await refreshDeckThumbnails(copy, renderSlideThumbnailDataUrl);
+      showToast(en.toast.deckDuplicated, "success");
+      await loadLibrary();
+    } catch (error) {
+      showToast(errorMessage(error), "error");
+    }
+  }
+
+  async function handleDelete(deck: Deck) {
+    try {
+      await deleteDeck(deck.id);
+      await deleteDeckThumbnails(deck.id);
+      setDeleteTarget(null);
+      showToast(en.toast.deckDeleted, "success");
+      await loadLibrary();
+    } catch (error) {
+      showToast(errorMessage(error), "error");
+    }
+  }
+
+  return (
+    <div className="library-page">
+      <header className="library-header">
+        <div className="library-brand">
+          <img src={logoUrl} alt="" className="brand-mark" width={34} height={34} />
+          <div>
+            <p className="eyebrow">{en.library.eyebrow}</p>
+            <h1>{en.library.title}</h1>
+          </div>
+        </div>
+        <Button variant="primary" icon="add" onClick={() => setCreateOpen(true)}>
+          {en.library.newCarousel}
+        </Button>
+      </header>
+
+      <main className="library-scroll">
+        <p className="library-subtitle">{en.library.subtitle}</p>
+
+        {loading ? (
+          <div className="library-state" role="status">
+            <span className="spinner" aria-hidden="true" />
+            <p>{en.library.loading}</p>
+          </div>
+        ) : loadError ? (
+          <div className="library-state library-state-error" role="alert">
+            <Icon name="warning" size={28} />
+            <h2>{en.library.loadError}</h2>
+            <p>{loadError}</p>
+            <Button variant="secondary" icon="undo" onClick={() => void loadLibrary()}>
+              {en.library.retry}
+            </Button>
+          </div>
+        ) : cards.length === 0 ? (
+          <div className="library-state">
+            <Icon name="slides" size={32} />
+            <h2>{en.library.emptyTitle}</h2>
+            <p>{en.library.emptyBody}</p>
+            <Button variant="primary" icon="add" onClick={() => setCreateOpen(true)}>
+              {en.library.newCarousel}
+            </Button>
+          </div>
+        ) : (
+          <section className="deck-grid" aria-label={en.library.title}>
+            {cards.map(({ deck, coverUrl }) => (
+              <article className="deck-card" key={deck.id}>
+                <button
+                  type="button"
+                  className="deck-cover"
+                  aria-label={`${en.library.open} ${deck.name}`}
+                  onClick={() => navigate({ name: "editor", deckId: deck.id })}
+                >
+                  {coverUrl ? (
+                    <img src={coverUrl} alt="" draggable={false} />
+                  ) : (
+                    <span className="deck-cover-empty">
+                      <Icon name="slides" size={28} />
+                    </span>
+                  )}
+                </button>
+                <div className="deck-meta">
+                  <div className="deck-meta-head">
+                    <h2 className="deck-name" title={deck.name}>
+                      {deck.name}
+                    </h2>
+                    <Badge>{deck.canvas.width === deck.canvas.height ? "1:1" : "4:5"}</Badge>
+                  </div>
+                  <p className="deck-sub">
+                    {en.library.slides(deck.slides.length)} · {en.library.updated}{" "}
+                    {dateFormatter.format(new Date(deck.updatedAt))}
+                  </p>
+                  <div className="deck-actions" aria-label={en.library.cardActions}>
+                    <IconButton
+                      icon="edit"
+                      label={en.library.rename}
+                      onClick={() => setRenameTarget(deck)}
+                    />
+                    <IconButton
+                      icon="duplicate"
+                      label={en.library.duplicate}
+                      onClick={() => void handleDuplicate(deck)}
+                    />
+                    <IconButton
+                      icon="delete"
+                      label={en.library.delete}
+                      tone="danger"
+                      onClick={() => setDeleteTarget(deck)}
+                    />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+      </main>
+
+      <NewDeckDialog
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreate={(name, canvas) => void handleCreate(name, canvas)}
+      />
+      <RenameDeckDialog
+        deck={renameTarget}
+        onClose={() => setRenameTarget(null)}
+        onSave={(deck, name) => void handleRename(deck, name)}
+      />
+      <Dialog
+        open={deleteTarget !== null}
+        title={en.deleteDeck.title}
+        onClose={() => setDeleteTarget(null)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+              {en.deleteDeck.cancel}
+            </Button>
+            <Button
+              variant="danger"
+              icon="delete"
+              onClick={() => {
+                if (deleteTarget) void handleDelete(deleteTarget);
+              }}
+            >
+              {en.deleteDeck.confirm}
+            </Button>
+          </>
+        }
+      >
+        <p className="dialog-copy">
+          {deleteTarget ? en.deleteDeck.body(deleteTarget.name) : ""}
+        </p>
+      </Dialog>
+    </div>
+  );
+}
+
+function NewDeckDialog({
+  open,
+  onClose,
+  onCreate,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (name: string, canvas: CanvasChoice) => void;
+}) {
+  const [name, setName] = useState("");
+  const [canvas, setCanvas] = useState<CanvasChoice>("4:5");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setName("");
+      setCanvas("4:5");
+      setError(null);
+    }
+  }, [open]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!name.trim()) {
+      setError(en.newDeck.nameRequired);
+      return;
+    }
+    onCreate(name, canvas);
+  }
+
+  return (
+    <Dialog
+      open={open}
+      title={en.newDeck.title}
+      description={en.newDeck.description}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {en.newDeck.cancel}
+          </Button>
+          <Button variant="primary" icon="add" type="submit" form="newDeckForm">
+            {en.newDeck.create}
+          </Button>
+        </>
+      }
+    >
+      <form id="newDeckForm" onSubmit={submit} noValidate>
+        <Field label={en.newDeck.nameLabel} htmlFor="newDeckName" error={error ?? undefined}>
+          <TextInput
+            id="newDeckName"
+            value={name}
+            invalid={Boolean(error)}
+            placeholder={en.newDeck.namePlaceholder}
+            maxLength={120}
+            autoComplete="off"
+            onChange={(event) => {
+              setName(event.target.value);
+              if (error) setError(null);
+            }}
+          />
+        </Field>
+        <fieldset className="size-fieldset">
+          <legend className="field-label">{en.newDeck.sizeLabel}</legend>
+          <div className="size-options">
+            {(Object.keys(CANVAS_SIZES) as CanvasChoice[]).map((choice) => {
+              const size = CANVAS_SIZES[choice];
+              const selected = canvas === choice;
+              return (
+                <label key={choice} className={`size-option${selected ? " selected" : ""}`}>
+                  <input
+                    type="radio"
+                    name="canvasSize"
+                    value={choice}
+                    checked={selected}
+                    onChange={() => setCanvas(choice)}
+                  />
+                  <span
+                    className={`size-preview size-preview-${choice === "4:5" ? "portrait" : "square"}`}
+                    aria-hidden="true"
+                  />
+                  <span className="size-text">
+                    <strong>{choice === "4:5" ? en.newDeck.size45 : en.newDeck.size11}</strong>
+                    <small>
+                      {size.width} × {size.height}
+                    </small>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </form>
+    </Dialog>
+  );
+}
+
+function RenameDeckDialog({
+  deck,
+  onClose,
+  onSave,
+}: {
+  deck: Deck | null;
+  onClose: () => void;
+  onSave: (deck: Deck, name: string) => void;
+}) {
+  const [name, setName] = useState("");
+
+  useEffect(() => {
+    if (deck) setName(deck.name);
+  }, [deck]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!deck || !name.trim()) return;
+    onSave(deck, name);
+  }
+
+  return (
+    <Dialog
+      open={deck !== null}
+      title={en.renameDeck.title}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {en.renameDeck.cancel}
+          </Button>
+          <Button
+            variant="primary"
+            icon="check"
+            type="submit"
+            form="renameDeckForm"
+            disabled={!name.trim()}
+          >
+            {en.renameDeck.save}
+          </Button>
+        </>
+      }
+    >
+      <form id="renameDeckForm" onSubmit={submit}>
+        <Field label={en.renameDeck.nameLabel} htmlFor="renameDeckName">
+          <TextInput
+            id="renameDeckName"
+            value={name}
+            maxLength={120}
+            autoComplete="off"
+            onChange={(event) => setName(event.target.value)}
+          />
+        </Field>
+      </form>
+    </Dialog>
+  );
+}
