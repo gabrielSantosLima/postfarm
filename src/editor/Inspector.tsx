@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Badge } from "../components/Badge";
 import { Button, IconButton } from "../components/Button";
 import { Field, Select, TextInput } from "../components/Field";
@@ -46,17 +46,26 @@ const PRESET_LABELS: Record<TextElement["preset"], string> = {
 
 const TEXT_PRESETS = Object.keys(PRESET_LABELS) as TextElement["preset"][];
 
+const TYPE_LABELS: Record<SlideElement["type"], string> = {
+  text: en.editor.typeText,
+  shape: en.editor.typeShape,
+  chart: en.editor.typeChart,
+  image: en.editor.typeImage,
+};
+
 function NumberInput({
   label,
   value,
   min,
   max,
+  unit,
   onCommit,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
+  unit?: string;
   onCommit: (value: number) => void;
 }) {
   const [draft, setDraft] = useState(String(Math.round(value)));
@@ -76,24 +85,60 @@ function NumberInput({
   return (
     <label className="mini-field">
       <span>{label}</span>
-      <input
-        className="input mini-input"
-        type="number"
-        aria-label={label}
-        value={draft}
-        min={min}
-        max={max}
-        step={1}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            event.currentTarget.blur();
-          }
-        }}
-      />
+      <span className="mini-input-wrap">
+        <input
+          className="input mini-input"
+          type="number"
+          aria-label={label}
+          value={draft}
+          min={min}
+          max={max}
+          step={1}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+        />
+        {unit ? <i aria-hidden="true">{unit}</i> : null}
+      </span>
     </label>
+  );
+}
+
+function InspectorSection({
+  title,
+  badge,
+  defaultOpen = true,
+  ariaLabel,
+  children,
+}: {
+  title: string;
+  badge?: ReactNode;
+  defaultOpen?: boolean;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className={`insp-section${open ? "" : " collapsed"}`} aria-label={ariaLabel ?? title}>
+      <button
+        type="button"
+        className="insp-section-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span className="insp-title">{title}</span>
+        <span className="insp-section-meta">
+          {badge}
+          <Icon name={open ? "chevronUp" : "chevronDown"} size={14} />
+        </span>
+      </button>
+      {open ? <div className="insp-section-body">{children}</div> : null}
+    </section>
   );
 }
 
@@ -190,15 +235,15 @@ function DesignTab({ store, state }: InspectorProps) {
         onChange={(event) => void handleImageFile(event)}
       />
       {element ? (
-        <section className="insp-section" aria-label={en.editor.selection}>
-          <div className="insp-section-head">
-            <p className="insp-title">{en.editor.selection}</p>
-            <Badge>{element.type}</Badge>
-          </div>
-
+        <InspectorSection
+          title={en.editor.selection}
+          badge={<Badge>{TYPE_LABELS[element.type]}</Badge>}
+          ariaLabel={en.editor.selection}
+        >
           <div className="mini-grid">
             <NumberInput
               label={en.editor.x}
+              unit="%"
               value={element.x}
               min={0}
               max={100 - element.w}
@@ -206,6 +251,7 @@ function DesignTab({ store, state }: InspectorProps) {
             />
             <NumberInput
               label={en.editor.y}
+              unit="%"
               value={element.y}
               min={0}
               max={100 - element.h}
@@ -213,6 +259,7 @@ function DesignTab({ store, state }: InspectorProps) {
             />
             <NumberInput
               label={en.editor.width}
+              unit="%"
               value={element.w}
               min={5}
               max={100 - element.x}
@@ -220,6 +267,7 @@ function DesignTab({ store, state }: InspectorProps) {
             />
             <NumberInput
               label={en.editor.height}
+              unit="%"
               value={element.h}
               min={5}
               max={100 - element.y}
@@ -280,22 +328,41 @@ function DesignTab({ store, state }: InspectorProps) {
                   </Select>
                 </Field>
               </div>
-              <label className="range-field">
-                <span>
-                  {en.editor.fontSize}
-                  <strong>{Math.round(element.fontSize * 1000) / 10}%</strong>
-                </span>
+              <div className="range-field">
+                <div className="range-head">
+                  <span>{en.editor.fontSize}</span>
+                  <label className="range-number">
+                    <input
+                      className="input mini-input"
+                      type="number"
+                      aria-label={en.editor.fontSize}
+                      min={1.4}
+                      max={12}
+                      step={0.1}
+                      value={Math.round(element.fontSize * 1000) / 10}
+                      onChange={(event) => {
+                        const parsed = Number.parseFloat(event.target.value);
+                        if (!Number.isFinite(parsed)) return;
+                        store.patchElement(element.id, {
+                          fontSize: clamp(parsed / 100, 0.014, 0.12),
+                        });
+                      }}
+                    />
+                    <span>%</span>
+                  </label>
+                </div>
                 <input
                   type="range"
                   min={0.014}
                   max={0.12}
                   step={0.002}
                   value={element.fontSize}
+                  aria-label={en.editor.fontSize}
                   onChange={(event) =>
                     store.patchElement(element.id, { fontSize: Number(event.target.value) })
                   }
                 />
-              </label>
+              </div>
               <div className="insp-field">
                 <span className="field-label">{en.editor.color}</span>
                 <div className="swatch-row" role="group" aria-label={en.editor.color}>
@@ -315,7 +382,7 @@ function DesignTab({ store, state }: InspectorProps) {
                       style={{ background: color }}
                       aria-label={label}
                       aria-pressed={element.color === role}
-                      title={label}
+                      data-tooltip={label}
                       onClick={() =>
                         store.patchElement(
                           element.id,
@@ -526,13 +593,13 @@ function DesignTab({ store, state }: InspectorProps) {
               onClick={() => store.deleteSelected()}
             />
           </div>
-        </section>
+        </InspectorSection>
       ) : selectedElements.length > 1 ? (
-        <section className="insp-section" aria-label={en.editor.selection}>
-          <div className="insp-section-head">
-            <p className="insp-title">{en.editor.selection}</p>
-            <Badge>{selectedElements.length}</Badge>
-          </div>
+        <InspectorSection
+          title={en.editor.selection}
+          badge={<Badge>{selectedElements.length}</Badge>}
+          ariaLabel={en.editor.selection}
+        >
           <div className="action-row">
             <IconButton
               icon="centerH"
@@ -556,39 +623,38 @@ function DesignTab({ store, state }: InspectorProps) {
               onClick={() => store.deleteSelected()}
             />
           </div>
-        </section>
+        </InspectorSection>
       ) : (
         <p className="muted insp-hint">{en.editor.noSelectionHint}</p>
       )}
 
-      <section className="insp-section" aria-label={en.editor.addElement}>
-        <p className="insp-title">{en.editor.addElement}</p>
+      <InspectorSection title={en.editor.addElement} ariaLabel={en.editor.addElement}>
         <div className="add-grid">
           <button
             type="button"
             className="add-btn"
-            title={en.editor.addText}
             aria-label={en.editor.addText}
+            data-tooltip={en.editor.addText}
             onClick={() => store.addText("title")}
           >
             <Icon name="text" />
-            <span>{en.editor.addText.replace("Add ", "")}</span>
+            <span>Text</span>
           </button>
           <button
             type="button"
             className="add-btn"
-            title={en.editor.addBodyText}
             aria-label={en.editor.addBodyText}
+            data-tooltip={en.editor.addBodyText}
             onClick={() => store.addText("body")}
           >
-            <Icon name="text" />
+            <Icon name="subject" />
             <span>Body</span>
           </button>
           <button
             type="button"
             className="add-btn"
-            title={en.editor.addImage}
             aria-label={en.editor.addImage}
+            data-tooltip={en.editor.addImage}
             disabled={imageBusy}
             onClick={() => {
               imageModeRef.current = "add";
@@ -601,8 +667,8 @@ function DesignTab({ store, state }: InspectorProps) {
           <button
             type="button"
             className="add-btn"
-            title={en.editor.addShape}
             aria-label={en.editor.addShape}
+            data-tooltip={en.editor.addShape}
             onClick={() => store.addShape()}
           >
             <Icon name="shape" />
@@ -611,25 +677,38 @@ function DesignTab({ store, state }: InspectorProps) {
           <button
             type="button"
             className="add-btn"
-            title={en.editor.addChart}
             aria-label={en.editor.addChart}
+            data-tooltip={en.editor.addChart}
             onClick={() => store.addChart()}
           >
             <Icon name="chart" />
             <span>Chart</span>
           </button>
+          <button
+            type="button"
+            className="add-btn"
+            aria-label={en.editor.addPageNumber}
+            data-tooltip={en.editor.addPageNumber}
+            onClick={() => store.addText("page")}
+          >
+            <Icon name="numbers" />
+            <span>Page</span>
+          </button>
         </div>
-      </section>
+      </InspectorSection>
 
-      <section className="insp-section" aria-label={en.editor.layoutSection}>
-        <p className="insp-title">{en.editor.layoutSection}</p>
+      <InspectorSection
+        title={en.editor.layoutSection}
+        defaultOpen={false}
+        ariaLabel={en.editor.layoutSection}
+      >
         <div className="layout-grid">
           {LAYOUT_IDS.map((layout) => (
             <button
               key={layout}
               type="button"
               className="layout-btn"
-              title={en.editor.applyLayout.replace("{layout}", LAYOUT_LABELS[layout])}
+              data-tooltip={en.editor.applyLayout.replace("{layout}", LAYOUT_LABELS[layout])}
               onClick={() => store.applyLayout(layout)}
             >
               {LAYOUT_LABELS[layout]}
@@ -637,18 +716,20 @@ function DesignTab({ store, state }: InspectorProps) {
           ))}
         </div>
         <p className="caption">{en.editor.layoutHint}</p>
-      </section>
+      </InspectorSection>
 
-      <section className="insp-section" aria-label={en.editor.themeLabel}>
-        <p className="insp-title">{en.editor.themeLabel}</p>
+      <InspectorSection title={en.editor.themeLabel} ariaLabel={en.editor.themeLabel}>
         <ThemePicker
           value={deck.themeId}
           onChange={(themeId) => store.setTheme(themeId)}
         />
-      </section>
+      </InspectorSection>
 
-      <section className="insp-section" aria-label={en.editor.slideSection}>
-        <p className="insp-title">{en.editor.slideSection}</p>
+      <InspectorSection
+        title={en.editor.slideSection}
+        defaultOpen={false}
+        ariaLabel={en.editor.slideSection}
+      >
         <div className="action-row">
           <IconButton
             icon="chevronUp"
@@ -676,7 +757,7 @@ function DesignTab({ store, state }: InspectorProps) {
           />
         </div>
         <p className="caption">{en.editor.keyboardHint}</p>
-      </section>
+      </InspectorSection>
     </div>
   );
 }
@@ -748,8 +829,7 @@ function ChartControls({ store, element }: { store: EditorStore; element: ChartE
 function ThemeTab({ store, state }: InspectorProps) {
   return (
     <div className="insp-content">
-      <section className="insp-section">
-        <p className="insp-title">{en.editor.themeLabel}</p>
+      <InspectorSection title={en.editor.themeLabel} ariaLabel={en.editor.themeLabel}>
         <p className="caption">{en.editor.themeHint}</p>
         <div className="theme-grid" role="group" aria-label={en.editor.themeLabel}>
           {THEME_LIST.map((theme) => {
@@ -779,7 +859,7 @@ function ThemeTab({ store, state }: InspectorProps) {
             );
           })}
         </div>
-      </section>
+      </InspectorSection>
     </div>
   );
 }
@@ -792,6 +872,8 @@ function layerIcon(type: SlideElement["type"]): IconName {
 }
 
 function LayersTab({ store, state }: InspectorProps) {
+  const [dragLayerId, setDragLayerId] = useState<string | null>(null);
+  const [dropLayerId, setDropLayerId] = useState<string | null>(null);
   const slide = state.deck.slides.find((item) => item.id === state.activeSlideId);
   if (!slide || slide.elements.length === 0) {
     return (
@@ -802,16 +884,56 @@ function LayersTab({ store, state }: InspectorProps) {
   }
   return (
     <div className="insp-content">
-      <section className="insp-section">
-        <p className="insp-title">{en.editor.layersTab}</p>
+      <InspectorSection title={en.editor.layersTab} ariaLabel={en.editor.layersTab}>
+        <p className="caption">{en.editor.layersScope}</p>
         <div className="layer-list">
           {[...slide.elements].reverse().map((element) => {
             const selected = state.selectedElementIds.includes(element.id);
+            const dragging = dragLayerId === element.id;
+            const dropTarget = dropLayerId === element.id && dragLayerId !== element.id;
             return (
               <div
                 key={element.id}
-                className={`layer-row${selected ? " selected" : ""}`}
+                className={[
+                  "layer-row",
+                  selected ? "selected" : "",
+                  dragging ? "dragging" : "",
+                  dropTarget ? "drop-target" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                draggable
+                onDragStart={(event) => {
+                  setDragLayerId(element.id);
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", element.id);
+                }}
+                onDragEnd={() => {
+                  setDragLayerId(null);
+                  setDropLayerId(null);
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  if (dropLayerId !== element.id) setDropLayerId(element.id);
+                }}
+                onDragLeave={() => {
+                  if (dropLayerId === element.id) setDropLayerId(null);
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const sourceId =
+                    dragLayerId || event.dataTransfer.getData("text/plain");
+                  if (sourceId && sourceId !== element.id) {
+                    store.moveElement(sourceId, element.id);
+                  }
+                  setDragLayerId(null);
+                  setDropLayerId(null);
+                }}
               >
+                <span className="layer-drag" aria-hidden="true">
+                  <Icon name="dragIndicator" size={14} />
+                </span>
                 <button
                   type="button"
                   className="layer-main"
@@ -821,22 +943,29 @@ function LayersTab({ store, state }: InspectorProps) {
                   <Icon name={layerIcon(element.type)} size={14} />
                   <span>{elementLabel(element)}</span>
                 </button>
-                <IconButton
-                  icon={element.visible === false ? "eyeOff" : "eye"}
-                  label={en.editor.toggleVisibility}
-                  onClick={() => store.toggleVisibility(element.id)}
-                />
-                <IconButton
-                  icon="delete"
-                  label={en.editor.deleteLayer}
-                  tone="danger"
-                  onClick={() => store.deleteElement(element.id)}
-                />
+                <div className="layer-actions">
+                  <IconButton
+                    icon={element.visible === false ? "eyeOff" : "eye"}
+                    label={en.editor.toggleVisibility}
+                    onClick={() => store.toggleVisibility(element.id)}
+                  />
+                  <IconButton
+                    icon={element.locked ? "lock" : "lockOpen"}
+                    label={element.locked ? en.editor.unlockElement : en.editor.lockElement}
+                    onClick={() => store.toggleLock(element.id)}
+                  />
+                  <IconButton
+                    icon="delete"
+                    label={en.editor.deleteLayer}
+                    tone="danger"
+                    onClick={() => store.deleteElement(element.id)}
+                  />
+                </div>
               </div>
             );
           })}
         </div>
-      </section>
+      </InspectorSection>
     </div>
   );
 }

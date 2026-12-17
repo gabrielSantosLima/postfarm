@@ -71,8 +71,8 @@
     --ui-surface-2: #17201d;
     --ui-surface-3: #1e2a26;
     --ui-text: #f2efe8;
-    --ui-muted: #9aa29c;
-    --ui-subtle: #6e7872;
+    --ui-muted: #b3bdb5;
+    --ui-subtle: #909b94;
     --ui-border: #2a332f;
     --ui-border-strong: #3a4640;
     --ui-accent: #5fd3b4;
@@ -225,7 +225,7 @@ p {
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .icon-btn {
@@ -263,7 +263,7 @@ p {
 }
 
 .icon-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .badge {
@@ -277,6 +277,11 @@ p {
   font-size: 0.66rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.badge .icon {
+  width: 12px;
+  height: 12px;
 }
 
 .badge-accent {

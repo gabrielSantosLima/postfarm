@@ -459,6 +459,30 @@ export function createEditorStore(initialDeck: Deck, initialSlide?: string | nul
         ),
       );
     },
+    toggleLock(elementId: string): void {
+      updateActiveElements((elements) =>
+        elements.map((element) =>
+          element.id === elementId
+            ? ({ ...element, locked: !element.locked } as SlideElement)
+            : element,
+        ),
+      );
+    },
+    moveElement(elementId: string, targetId: string): void {
+      updateActiveElements((elements) => {
+        const fromIndex = elements.findIndex((element) => element.id === elementId);
+        const targetIndex = elements.findIndex((element) => element.id === targetId);
+        if (fromIndex < 0 || targetIndex < 0 || fromIndex === targetIndex) return elements;
+        const next = [...elements];
+        const [moved] = next.splice(fromIndex, 1);
+        if (!moved) return elements;
+        next.splice(targetIndex, 0, moved);
+        return next;
+      });
+    },
+    hasClipboard(): boolean {
+      return clipboard.length > 0;
+    },
     selectAllElements(): void {
       const slide = activeSlide();
       if (!slide) return;

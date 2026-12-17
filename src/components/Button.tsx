@@ -6,12 +6,14 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   icon?: IconName;
+  tooltip?: string;
   children: ReactNode;
 };
 
 export function Button({
   variant = "secondary",
   icon,
+  tooltip,
   children,
   className,
   type = "button",
@@ -21,6 +23,7 @@ export function Button({
     <button
       type={type}
       className={["btn", `btn-${variant}`, className].filter(Boolean).join(" ")}
+      data-tooltip={tooltip}
       {...rest}
     >
       {icon ? <Icon name={icon} /> : null}
@@ -32,12 +35,14 @@ export function Button({
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: IconName;
   label: string;
+  tooltip?: string;
   tone?: "default" | "danger";
 };
 
 export function IconButton({
   icon,
   label,
+  tooltip,
   tone = "default",
   className,
   type = "button",
@@ -50,7 +55,7 @@ export function IconButton({
         .filter(Boolean)
         .join(" ")}
       aria-label={label}
-      title={label}
+      data-tooltip={tooltip ?? label}
       {...rest}
     >
       <Icon name={icon} />
