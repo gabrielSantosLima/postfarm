@@ -6,6 +6,7 @@ const SEEDED_KEY = "postfarm.sampleSeeded.v1";
 const DEFAULT_PREFERENCES: Preferences = {
   lastView: "library",
   lastDeckId: null,
+  lastSlideByDeck: {},
   locale: "en",
 };
 
@@ -17,6 +18,10 @@ export function loadPreferences(): Preferences {
     return {
       lastView: parsed.lastView === "editor" ? "editor" : "library",
       lastDeckId: typeof parsed.lastDeckId === "string" ? parsed.lastDeckId : null,
+      lastSlideByDeck:
+        parsed.lastSlideByDeck && typeof parsed.lastSlideByDeck === "object"
+          ? parsed.lastSlideByDeck
+          : {},
       locale: "en",
     };
   } catch {

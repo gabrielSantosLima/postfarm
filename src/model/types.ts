@@ -108,5 +108,6 @@ export type ThumbnailRecord = {
 export type Preferences = {
   lastView: "library" | "editor";
   lastDeckId: string | null;
+  lastSlideByDeck: Record<string, string>;
   locale: "en";
 };

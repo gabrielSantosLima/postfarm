@@ -1,18 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+} from "react";
 import logoUrl from "../../assets/logo.svg";
 import { Badge } from "../components/Badge";
 import { Button, IconButton } from "../components/Button";
 import { Dialog } from "../components/Dialog";
-import { Field, Select } from "../components/Field";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
+import { Inspector } from "../editor/Inspector";
+import { SlideStage } from "../editor/SlideStage";
 import { createEditorStore, useEditorStore, type EditorStore } from "../editor/store";
 import { en } from "../i18n/en";
 import type { Deck } from "../model/types";
 import { getDeck, putDeck } from "../persistence/decks";
+import { loadPreferences, savePreferences } from "../persistence/prefs";
 import { refreshDeckThumbnails } from "../persistence/thumbnails";
 import { renderSlideThumbnailDataUrl } from "../slides/thumbnail";
-import { THEME_LIST, THEMES } from "../themes/themes";
+import { THEMES } from "../themes/themes";
 import { navigate } from "./router";
 
 type EditorScreenProps = {
@@ -76,7 +85,14 @@ export function EditorScreen({ deckId }: EditorScreenProps) {
     );
   }
 
-  return <EditorWorkspace key={state.deck.id} initialDeck={state.deck} />;
+  const savedSlideId = loadPreferences().lastSlideByDeck[state.deck.id] ?? null;
+  return (
+    <EditorWorkspace
+      key={state.deck.id}
+      initialDeck={state.deck}
+      initialSlideId={savedSlideId}
+    />
+  );
 }
 
 const SAVE_DEBOUNCE_MS = 600;
@@ -146,27 +162,159 @@ function useAutosave(store: EditorStore) {
   return { flushNow };
 }
 
-function EditorWorkspace({ initialDeck }: { initialDeck: Deck }) {
+function EditorWorkspace({
+  initialDeck,
+  initialSlideId,
+}: {
+  initialDeck: Deck;
+  initialSlideId: string | null;
+}) {
   const { showToast } = useToast();
-  const store = useMemo(() => createEditorStore(initialDeck), [initialDeck]);
+  const store = useMemo(
+    () => createEditorStore(initialDeck, initialSlideId),
+    [initialDeck, initialSlideId],
+  );
   const state = useEditorStore(store);
   const { deck, activeSlideId } = state;
   const { flushNow } = useAutosave(store);
   const [deleteSlideId, setDeleteSlideId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState(deck.name);
+  const [dragSlideId, setDragSlideId] = useState<string | null>(null);
+  const [dragOverSlideId, setDragOverSlideId] = useState<string | null>(null);
 
   useEffect(() => {
     setNameDraft(deck.name);
   }, [deck.name]);
 
+  useEffect(() => {
+    const preferences = loadPreferences();
+    savePreferences({
+      ...preferences,
+      lastView: "editor",
+      lastDeckId: deck.id,
+      lastSlideByDeck: {
+        ...preferences.lastSlideByDeck,
+        [deck.id]: activeSlideId,
+      },
+    });
+    const activeThumb = document.querySelector<HTMLElement>(
+      ".rail-item.active .rail-thumb",
+    );
+    activeThumb?.scrollIntoView({ block: "nearest" });
+  }, [deck.id, activeSlideId]);
+
   const activeIndex = Math.max(
     0,
     deck.slides.findIndex((slide) => slide.id === activeSlideId),
   );
+  const activeSlide = deck.slides[activeIndex] ?? deck.slides[0];
   const slideUrls = useMemo(
     () => deck.slides.map((_, index) => renderSlideThumbnailDataUrl(deck, index)),
     [deck],
   );
+
+  const handleEditingChange = useCallback((id: string | null) => {
+    setEditingId(id);
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (document.querySelector(".dialog-backdrop")) return;
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        if (target.isContentEditable) return;
+        if (target.closest("input, textarea, select")) return;
+      }
+      const current = store.getState();
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+
+      if (mod && key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) store.redo();
+        else store.undo();
+        return;
+      }
+      if (mod && key === "y") {
+        event.preventDefault();
+        store.redo();
+        return;
+      }
+      if (mod && key === "d") {
+        event.preventDefault();
+        store.duplicateSelected();
+        return;
+      }
+      if (mod && key === "c") {
+        if (current.selectedElementIds.length > 0) {
+          event.preventDefault();
+          store.copySelection();
+        }
+        return;
+      }
+      if (mod && key === "v") {
+        event.preventDefault();
+        store.pasteClipboard();
+        return;
+      }
+      if (mod && key === "a") {
+        event.preventDefault();
+        store.selectAllElements();
+        return;
+      }
+      if (event.key === "Delete" || event.key === "Backspace") {
+        if (current.selectedElementIds.length > 0) {
+          event.preventDefault();
+          store.deleteSelected();
+        }
+        return;
+      }
+      if (event.key === "Escape") {
+        if (editingId) setEditingId(null);
+        if (current.selectedElementIds.length > 0) store.setSelectedElements([]);
+        return;
+      }
+      if (event.key === "Enter" && !mod) {
+        if (current.selectedElementIds.length === 1 && !editingId) {
+          const slide = current.deck.slides.find((item) => item.id === current.activeSlideId);
+          const element = slide?.elements.find(
+            (item) => item.id === current.selectedElementIds[0],
+          );
+          if (element && element.type === "text" && element.preset !== "page") {
+            event.preventDefault();
+            setEditingId(element.id);
+          }
+        }
+        return;
+      }
+      if (event.key === "PageUp" || event.key === "PageDown") {
+        const index = current.deck.slides.findIndex((item) => item.id === current.activeSlideId);
+        const nextIndex = index + (event.key === "PageDown" ? 1 : -1);
+        const nextSlide = current.deck.slides[nextIndex];
+        if (nextSlide) {
+          event.preventDefault();
+          store.setActiveSlide(nextSlide.id);
+          setEditingId(null);
+        }
+        return;
+      }
+      const step = event.shiftKey ? 2 : 0.5;
+      let dx = 0;
+      let dy = 0;
+      if (event.key === "ArrowLeft") dx = -step;
+      if (event.key === "ArrowRight") dx = step;
+      if (event.key === "ArrowUp") dy = -step;
+      if (event.key === "ArrowDown") dy = step;
+      if ((dx !== 0 || dy !== 0) && current.selectedElementIds.length > 0) {
+        event.preventDefault();
+        store.moveSelectedBy(dx, dy);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [store, editingId]);
 
   async function goBack() {
     try {
@@ -192,6 +340,17 @@ function EditorWorkspace({ initialDeck }: { initialDeck: Deck }) {
       return;
     }
     setDeleteSlideId(slideId);
+  }
+
+  function handleSlideDrop(event: DragEvent, targetSlideId: string) {
+    event.preventDefault();
+    const draggedId = dragSlideId ?? event.dataTransfer.getData("text/plain");
+    setDragOverSlideId(null);
+    setDragSlideId(null);
+    if (!draggedId || draggedId === targetSlideId) return;
+    const targetIndex = deck.slides.findIndex((slide) => slide.id === targetSlideId);
+    if (targetIndex < 0) return;
+    store.moveSlide(draggedId, targetIndex);
   }
 
   const theme = THEMES[deck.themeId];
@@ -223,6 +382,20 @@ function EditorWorkspace({ initialDeck }: { initialDeck: Deck }) {
             }
           }}
         />
+        <div className="topbar-history">
+          <IconButton
+            icon="undo"
+            label={en.editor.undo}
+            disabled={state.history.past.length === 0}
+            onClick={() => store.undo()}
+          />
+          <IconButton
+            icon="redo"
+            label={en.editor.redo}
+            disabled={state.history.future.length === 0}
+            onClick={() => store.redo()}
+          />
+        </div>
         <div className="spacer" />
         <Badge tone={saveBadge.tone}>{saveBadge.label}</Badge>
       </header>
@@ -244,14 +417,57 @@ function EditorWorkspace({ initialDeck }: { initialDeck: Deck }) {
             <ol className="rail-list">
               {deck.slides.map((slide, index) => {
                 const active = slide.id === activeSlideId;
+                const dropTarget = dragOverSlideId === slide.id && dragSlideId !== slide.id;
                 return (
-                  <li key={slide.id} className={`rail-item${active ? " active" : ""}`}>
+                  <li
+                    key={slide.id}
+                    className={[
+                      "rail-item",
+                      active ? "active" : "",
+                      dropTarget ? "drop-target" : "",
+                      dragSlideId === slide.id ? "dragging" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    draggable
+                    onDragStart={(event) => {
+                      setDragSlideId(slide.id);
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", slide.id);
+                    }}
+                    onDragEnd={() => {
+                      setDragSlideId(null);
+                      setDragOverSlideId(null);
+                    }}
+                    onDragOver={(event) => {
+                      if (!dragSlideId && !event.dataTransfer.types.includes("text/plain")) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      if (dragOverSlideId !== slide.id) setDragOverSlideId(slide.id);
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverSlideId === slide.id) setDragOverSlideId(null);
+                    }}
+                    onDrop={(event) => handleSlideDrop(event, slide.id)}
+                  >
                     <button
                       type="button"
                       className="rail-thumb"
-                      aria-label={`${en.editor.slideLabel(index, deck.slides.length)}`}
+                      aria-label={en.editor.slideLabel(index, deck.slides.length)}
                       aria-current={active ? "true" : undefined}
-                      onClick={() => store.setActiveSlide(slide.id)}
+                      onClick={() => {
+                        setEditingId(null);
+                        store.setActiveSlide(slide.id);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.altKey && event.key === "ArrowUp") {
+                          event.preventDefault();
+                          store.moveSlideBy(slide.id, -1);
+                        } else if (event.altKey && event.key === "ArrowDown") {
+                          event.preventDefault();
+                          store.moveSlideBy(slide.id, 1);
+                        }
+                      }}
                     >
                       <span className="rail-number">{index + 1}</span>
                       <img src={slideUrls[index]} alt="" draggable={false} />
@@ -288,78 +504,28 @@ function EditorWorkspace({ initialDeck }: { initialDeck: Deck }) {
             <span className="stage-theme">{theme.name}</span>
           </div>
           <div className="stage-scroll">
-            <div
-              className={`stage-canvas stage-canvas-${deck.canvas.width === deck.canvas.height ? "square" : "portrait"}`}
-            >
-              {slideUrls[activeIndex] ? (
-                <img src={slideUrls[activeIndex]} alt="" draggable={false} />
-              ) : null}
-            </div>
+            {activeSlide ? (
+              <div
+                className="stage-frame"
+                style={{
+                  ["--canvas-ratio" as string]: `${deck.canvas.width / deck.canvas.height}`,
+                }}
+              >
+                <SlideStage
+                  deck={deck}
+                  slide={activeSlide}
+                  slideIndex={activeIndex}
+                  store={store}
+                  selectedIds={state.selectedElementIds}
+                  editingId={editingId}
+                  onEditingChange={handleEditingChange}
+                />
+              </div>
+            ) : null}
           </div>
         </main>
 
-        <aside className="inspector" aria-label="Inspector">
-          <div className="insp-tabs" role="tablist" aria-label="Inspector sections">
-            {(
-              [
-                ["design", en.editor.designTab, "tune"],
-                ["theme", en.editor.themeTab, "palette"],
-                ["layers", en.editor.layersTab, "layers"],
-              ] as const
-            ).map(([id, label, icon]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                className="insp-tab"
-                aria-selected={state.inspectorTab === id}
-                onClick={() => store.setInspectorTab(id)}
-              >
-                <Icon name={icon} size={14} />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-          <div className="insp-body">
-            {state.inspectorTab === "design" ? (
-              <div className="insp-section">
-                <p className="insp-title">{en.editor.designTab}</p>
-                <p className="muted">{en.editor.designPlaceholder}</p>
-              </div>
-            ) : null}
-            {state.inspectorTab === "theme" ? (
-              <div className="insp-section">
-                <Field label={en.editor.themeLabel} htmlFor="deckTheme">
-                  <Select
-                    id="deckTheme"
-                    value={deck.themeId}
-                    onChange={(event) =>
-                      store.setTheme(event.target.value as Deck["themeId"])
-                    }
-                  >
-                    {THEME_LIST.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <div className="theme-swatches" aria-hidden="true">
-                  {theme.swatches.map((swatch) => (
-                    <span key={swatch} style={{ background: swatch }} />
-                  ))}
-                </div>
-                <p className="muted">{theme.description}</p>
-              </div>
-            ) : null}
-            {state.inspectorTab === "layers" ? (
-              <div className="insp-section">
-                <p className="insp-title">{en.editor.layersTab}</p>
-                <p className="muted">{en.editor.layersPlaceholder}</p>
-              </div>
-            ) : null}
-          </div>
-        </aside>
+        <Inspector store={store} state={state} />
       </div>
 
       <Dialog
