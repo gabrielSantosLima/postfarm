@@ -14,6 +14,7 @@ import { Dialog } from "../components/Dialog";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { Inspector } from "../editor/Inspector";
+import { SlideOverview } from "../editor/SlideOverview";
 import { SlideStage } from "../editor/SlideStage";
 import { createEditorStore, useEditorStore, type EditorStore } from "../editor/store";
 import { ExportDialog } from "../export/ExportDialog";
@@ -228,12 +229,21 @@ function EditorWorkspace({
   const assetDataUrlsRef = useRef<Record<string, string>>({});
   assetDataUrlsRef.current = assetDataUrls;
   const { flushNow } = useAutosave(store, assetDataUrlsRef);
-  const [deleteSlideId, setDeleteSlideId] = useState<string | null>(null);
+  const [deleteSlideIds, setDeleteSlideIds] = useState<string[] | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
+  const [selectedSlideIds, setSelectedSlideIds] = useState<string[]>(() => [
+    initialSlideId && initialDeck.slides.some((slide) => slide.id === initialSlideId)
+      ? initialSlideId
+      : initialDeck.slides[0]?.id ?? "",
+  ]);
+  const [railWidth, setRailWidth] = useState(() => loadPreferences().railWidth);
+  const [inspectorWidth, setInspectorWidth] = useState(() => loadPreferences().inspectorWidth);
   const [panelsHidden, setPanelsHidden] = useState(false);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -253,6 +263,7 @@ function EditorWorkspace({
   const assetKey = collectAssetIds(deck).join("|");
   const stageScrollRef = useRef<HTMLDivElement>(null);
   const addMenuRef = useRef<HTMLDivElement>(null);
+  const slideSelectionAnchorRef = useRef<string | null>(activeSlideId);
   const spaceRef = useRef(false);
   const panRef = useRef<{
     pointerId: number;
@@ -290,6 +301,30 @@ function EditorWorkspace({
   useEffect(() => {
     setNameDraft(deck.name);
   }, [deck.name]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const preferences = loadPreferences();
+      savePreferences({ ...preferences, railWidth, inspectorWidth });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [railWidth, inspectorWidth]);
+
+  useEffect(() => {
+    setSelectedSlideIds((current) => {
+      const valid = current.filter((id) => deck.slides.some((slide) => slide.id === id));
+      if (valid.length === 0) return activeSlideId ? [activeSlideId] : [];
+      if (valid.length === 1 && activeSlideId && valid[0] !== activeSlideId) {
+        return [activeSlideId];
+      }
+      if (valid.length > 1 && activeSlideId && !valid.includes(activeSlideId)) {
+        return deck.slides
+          .map((slide) => slide.id)
+          .filter((id) => valid.includes(id) || id === activeSlideId);
+      }
+      return valid;
+    });
+  }, [deck.slides, activeSlideId]);
 
   useEffect(() => {
     const preferences = loadPreferences();
@@ -455,7 +490,15 @@ function EditorWorkspace({
       }
       if (mod && key === "d") {
         event.preventDefault();
-        store.duplicateSelected();
+        if (
+          target instanceof Element &&
+          target.closest(".slide-rail, .slide-overview") &&
+          selectedSlideIds.length > 1
+        ) {
+          duplicateSlidesAndSelect(selectedSlideIds);
+        } else {
+          store.duplicateSelected();
+        }
         return;
       }
       if (mod && key === "c") {
@@ -472,7 +515,14 @@ function EditorWorkspace({
       }
       if (mod && key === "a") {
         event.preventDefault();
-        store.selectAllElements();
+        if (
+          target instanceof Element &&
+          target.closest(".slide-rail, .slide-overview")
+        ) {
+          setSelectedSlideIds(deck.slides.map((slide) => slide.id));
+        } else {
+          store.selectAllElements();
+        }
         return;
       }
       if (mod && (event.key === "]" || event.key === "[")) {
@@ -486,6 +536,12 @@ function EditorWorkspace({
         return;
       }
       if (event.key === "Tab" && !mod) {
+        if (
+          target instanceof Element &&
+          target.closest(".slide-rail, .slide-overview")
+        ) {
+          return;
+        }
         const slide = current.deck.slides.find((item) => item.id === current.activeSlideId);
         if (slide && slide.elements.length > 0) {
           event.preventDefault();
@@ -501,6 +557,15 @@ function EditorWorkspace({
         return;
       }
       if (event.key === "Delete" || event.key === "Backspace") {
+        if (
+          target instanceof Element &&
+          target.closest(".slide-rail, .slide-overview") &&
+          selectedSlideIds.length > 0
+        ) {
+          event.preventDefault();
+          requestDeleteSlides(selectedSlideIds);
+          return;
+        }
         if (current.selectedElementIds.length > 0) {
           event.preventDefault();
           store.deleteSelected();
@@ -508,6 +573,22 @@ function EditorWorkspace({
         return;
       }
       if (event.key === "Escape") {
+        if (mobileInspectorOpen) {
+          setMobileInspectorOpen(false);
+          return;
+        }
+        if (overviewOpen) {
+          setOverviewOpen(false);
+          return;
+        }
+        if (
+          target instanceof Element &&
+          target.closest(".slide-rail, .slide-overview") &&
+          selectedSlideIds.length > 1
+        ) {
+          setSelectedSlideIds([activeSlideId]);
+          return;
+        }
         if (editingId) setEditingId(null);
         if (current.selectedElementIds.length > 0) store.setSelectedElements([]);
         return;
@@ -551,7 +632,15 @@ function EditorWorkspace({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [store, editingId]);
+  }, [
+    store,
+    editingId,
+    selectedSlideIds,
+    overviewOpen,
+    mobileInspectorOpen,
+    activeSlideId,
+    deck.slides,
+  ]);
 
   useEffect(() => {
     if (!dropTarget) return;
@@ -580,12 +669,75 @@ function EditorWorkspace({
     if (trimmed !== deck.name) store.renameDeck(trimmed);
   }
 
-  function requestDeleteSlide(slideId: string) {
-    if (deck.slides.length <= 1) {
+  function requestDeleteSlides(slideIds: string[]) {
+    const unique = Array.from(new Set(slideIds));
+    if (unique.length === 0) return;
+    if (deck.slides.length - unique.length < 1) {
       showToast("A carousel needs at least one slide.", "info");
       return;
     }
-    setDeleteSlideId(slideId);
+    setDeleteSlideIds(unique);
+  }
+
+  function handleSelectSlide(
+    slideId: string,
+    event: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean },
+  ) {
+    const ids = deck.slides.map((slide) => slide.id);
+    const anchor = slideSelectionAnchorRef.current ?? activeSlideId;
+    if (event.shiftKey) {
+      const anchorIndex = ids.indexOf(anchor);
+      const targetIndex = ids.indexOf(slideId);
+      if (anchorIndex >= 0 && targetIndex >= 0) {
+        const [start, end] =
+          anchorIndex < targetIndex
+            ? [anchorIndex, targetIndex]
+            : [targetIndex, anchorIndex];
+        setSelectedSlideIds(ids.slice(start, end + 1));
+      }
+      store.setActiveSlide(slideId);
+      setEditingId(null);
+      return;
+    }
+    if (event.ctrlKey || event.metaKey) {
+      setSelectedSlideIds((current) => {
+        const exists = current.includes(slideId);
+        const next = exists
+          ? current.filter((id) => id !== slideId)
+          : [...current, slideId];
+        return next.length > 0 ? next : [slideId];
+      });
+      slideSelectionAnchorRef.current = slideId;
+      store.setActiveSlide(slideId);
+      setEditingId(null);
+      return;
+    }
+    slideSelectionAnchorRef.current = slideId;
+    setSelectedSlideIds([slideId]);
+    setEditingId(null);
+    store.setActiveSlide(slideId);
+  }
+
+  function duplicateSlidesAndSelect(ids: string[]) {
+    const copies = store.duplicateSlides(ids);
+    if (copies.length > 0) {
+      setSelectedSlideIds(copies);
+      slideSelectionAnchorRef.current = copies[0] ?? null;
+    }
+  }
+
+  function reorderSlide(
+    draggedId: string,
+    targetSlideId: string,
+    position: "before" | "after",
+  ) {
+    if (!draggedId || draggedId === targetSlideId) return;
+    const fromIndex = deck.slides.findIndex((slide) => slide.id === draggedId);
+    const targetIndex = deck.slides.findIndex((slide) => slide.id === targetSlideId);
+    if (fromIndex < 0 || targetIndex < 0) return;
+    let insertIndex = targetIndex + (position === "after" ? 1 : 0);
+    if (fromIndex < insertIndex) insertIndex -= 1;
+    store.moveSlide(draggedId, insertIndex);
   }
 
   function handleSlideDrop(
@@ -597,13 +749,34 @@ function EditorWorkspace({
     const draggedId = dragSlideId ?? event.dataTransfer.getData("text/plain");
     setDropTarget(null);
     setDragSlideId(null);
-    if (!draggedId || draggedId === targetSlideId) return;
-    const fromIndex = deck.slides.findIndex((slide) => slide.id === draggedId);
-    const targetIndex = deck.slides.findIndex((slide) => slide.id === targetSlideId);
-    if (fromIndex < 0 || targetIndex < 0) return;
-    let insertIndex = targetIndex + (position === "after" ? 1 : 0);
-    if (fromIndex < insertIndex) insertIndex -= 1;
-    store.moveSlide(draggedId, insertIndex);
+    reorderSlide(draggedId, targetSlideId, position);
+  }
+
+  function beginPanelResize(side: "rail" | "inspector", event: ReactPointerEvent) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = side === "rail" ? railWidth : inspectorWidth;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    function handleMove(moveEvent: PointerEvent) {
+      const delta = moveEvent.clientX - startX;
+      if (side === "rail") {
+        setRailWidth(clamp(startWidth + delta, 180, 340));
+      } else {
+        setInspectorWidth(clamp(startWidth - delta, 260, 440));
+      }
+    }
+    function handleUp() {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleUp);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    }
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleUp);
   }
 
   async function handleExportPostfarm() {
@@ -788,7 +961,7 @@ function EditorWorkspace({
       id: "delete-slide",
       group: "Slide",
       label: en.editor.deleteSlideShort,
-      run: () => requestDeleteSlide(activeSlideId),
+      run: () => requestDeleteSlides([activeSlideId]),
     },
     {
       id: "move-slide-up",
@@ -836,7 +1009,7 @@ function EditorWorkspace({
         : en.editor.statusSelectionMany(selectedCount);
 
   return (
-    <div className="editor-shell">
+    <div className={`editor-shell${mobileInspectorOpen ? " mobile-sheet-open" : ""}`}>
       <header className="editor-topbar">
         <IconButton icon="arrowBack" label={en.editor.back} onClick={() => void goBack()} />
         <img src={logoUrl} alt="" className="brand-mark" width={24} height={24} />
@@ -907,7 +1080,13 @@ function EditorWorkspace({
         </div>
       </header>
 
-      <div className={`editor-body${panelsHidden ? " panels-hidden" : ""}`}>
+      <div
+        className={`editor-body${panelsHidden ? " panels-hidden" : ""}`}
+        style={{
+          ["--rail-width" as string]: `${railWidth}px`,
+          ["--inspector-width" as string]: `${inspectorWidth}px`,
+        }}
+      >
         <aside className="slide-rail" aria-label={en.editor.slides}>
           <div className="rail-head">
             <span>
@@ -943,10 +1122,34 @@ function EditorWorkspace({
               ) : null}
             </div>
           </div>
+          {selectedSlideIds.length > 1 ? (
+            <div className="rail-bulk-bar" role="group" aria-label={en.editor.bulkActions}>
+              <span>{en.editor.slidesSelected(selectedSlideIds.length)}</span>
+              <IconButton
+                icon="duplicate"
+                label={en.editor.duplicateSelectedSlides}
+                tooltip={`${en.editor.duplicateSelectedSlides} (Ctrl+D)`}
+                onClick={() => duplicateSlidesAndSelect(selectedSlideIds)}
+              />
+              <IconButton
+                icon="delete"
+                label={en.editor.deleteSelectedSlides}
+                tone="danger"
+                onClick={() => requestDeleteSlides(selectedSlideIds)}
+              />
+              <IconButton
+                icon="close"
+                label={en.editor.clearSlideSelection}
+                onClick={() => setSelectedSlideIds([activeSlideId])}
+              />
+            </div>
+          ) : null}
           <div className="rail-scroll">
             <ol className="rail-list">
               {deck.slides.map((slide, index) => {
                 const active = slide.id === activeSlideId;
+                const multiSelected =
+                  selectedSlideIds.length > 1 && selectedSlideIds.includes(slide.id);
                 const isDropTarget =
                   dropTarget?.slideId === slide.id && dragSlideId !== slide.id;
                 const dropClass = isDropTarget ? `drop-${dropTarget.position}` : "";
@@ -956,6 +1159,7 @@ function EditorWorkspace({
                     className={[
                       "rail-item",
                       active ? "active" : "",
+                      multiSelected ? "multi-selected" : "",
                       dropClass,
                       dragSlideId === slide.id ? "dragging" : "",
                     ]
@@ -1005,10 +1209,14 @@ function EditorWorkspace({
                       className="rail-thumb"
                       aria-label={en.editor.slideLabel(index, deck.slides.length)}
                       aria-current={active ? "true" : undefined}
-                      onClick={() => {
-                        setEditingId(null);
-                        store.setActiveSlide(slide.id);
-                      }}
+                      aria-pressed={multiSelected}
+                      onClick={(event) =>
+                        handleSelectSlide(slide.id, {
+                          shiftKey: event.shiftKey,
+                          ctrlKey: event.ctrlKey,
+                          metaKey: event.metaKey,
+                        })
+                      }
                       onKeyDown={(event) => {
                         if (event.altKey && event.key === "ArrowUp") {
                           event.preventDefault();
@@ -1020,6 +1228,11 @@ function EditorWorkspace({
                       }}
                     >
                       <img src={slideUrls[index]} alt="" draggable={false} />
+                      {multiSelected ? (
+                        <span className="rail-check" aria-hidden="true">
+                          <Icon name="check" size={12} />
+                        </span>
+                      ) : null}
                       <span className="rail-caption">
                         <span className="rail-caption-title">{slideDisplayLabel(slide)}</span>
                         <span className="rail-caption-num">{String(index + 1).padStart(2, "0")}</span>
@@ -1035,9 +1248,9 @@ function EditorWorkspace({
                       <IconButton
                         icon="delete"
                         label={en.editor.deleteSlide}
-                        tone="danger"
+                        tooltip={en.editor.deleteSlide}
                         disabled={deck.slides.length <= 1}
-                        onClick={() => requestDeleteSlide(slide.id)}
+                        onClick={() => requestDeleteSlides([slide.id])}
                       />
                     </div>
                   </li>
@@ -1047,6 +1260,14 @@ function EditorWorkspace({
           </div>
         </aside>
 
+        <div
+          className="panel-resizer panel-resizer-rail"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={en.editor.resizeRail}
+          onPointerDown={(event) => beginPanelResize("rail", event)}
+        />
+
         <main className="editor-stage">
           <div className="stage-toolbar">
             <span>{en.editor.slideLabel(activeIndex, deck.slides.length)}</span>
@@ -1055,46 +1276,97 @@ function EditorWorkspace({
               {deck.canvas.width} × {deck.canvas.height}
             </span>
             <span className="spacer" />
+            <IconButton
+              icon={overviewOpen ? "fitScreen" : "gridView"}
+              label={overviewOpen ? en.editor.canvasView : en.editor.overview}
+              tooltip={overviewOpen ? en.editor.canvasView : en.editor.overview}
+              aria-pressed={overviewOpen}
+              onClick={() => setOverviewOpen((open) => !open)}
+            />
             <span className="stage-theme">{theme.name}</span>
           </div>
-          <div
-            ref={stageScrollRef}
-            className={[
-              "stage-scroll",
-              spaceHeld ? "can-pan" : "",
-              isPanning ? "is-panning" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            onPointerDown={handlePanStart}
-            onPointerMove={handlePanMove}
-            onPointerUp={handlePanEnd}
-            onPointerCancel={handlePanEnd}
-          >
-            {activeSlide ? (
-              <div
-                className="stage-frame"
-                style={{
-                  ["--canvas-ratio" as string]: `${deck.canvas.width / deck.canvas.height}`,
-                  ["--zoom" as string]: zoom,
-                }}
-              >
-                <SlideStage
-                  deck={deck}
-                  slide={activeSlide}
-                  slideIndex={activeIndex}
-                  store={store}
-                  selectedIds={state.selectedElementIds}
-                  editingId={editingId}
-                  assetUrls={assetUrls}
-                  onEditingChange={handleEditingChange}
-                />
-              </div>
-            ) : null}
-          </div>
+          {overviewOpen ? (
+            <SlideOverview
+              deck={deck}
+              slideUrls={slideUrls}
+              slideLabels={deck.slides.map(slideDisplayLabel)}
+              activeSlideId={activeSlideId}
+              selectedSlideIds={selectedSlideIds}
+              onSelectSlide={(slideId, event) => handleSelectSlide(slideId, event)}
+              onOpenSlide={(slideId) => {
+                setSelectedSlideIds([slideId]);
+                slideSelectionAnchorRef.current = slideId;
+                store.setActiveSlide(slideId);
+                setEditingId(null);
+                setOverviewOpen(false);
+              }}
+              onDuplicateSlide={(slideId) => store.duplicateSlide(slideId)}
+              onDeleteSlide={(slideId) => requestDeleteSlides([slideId])}
+              onAddSlide={() => {
+                store.addSlide("statement");
+                const newSlideId = store.getState().activeSlideId;
+                if (newSlideId) {
+                  setSelectedSlideIds([newSlideId]);
+                  slideSelectionAnchorRef.current = newSlideId;
+                }
+              }}
+              onReorder={reorderSlide}
+              onDuplicateSelected={() => duplicateSlidesAndSelect(selectedSlideIds)}
+              onDeleteSelected={() => requestDeleteSlides(selectedSlideIds)}
+              onClearSelection={() => setSelectedSlideIds([activeSlideId])}
+            />
+          ) : (
+            <div
+              ref={stageScrollRef}
+              className={[
+                "stage-scroll",
+                spaceHeld ? "can-pan" : "",
+                isPanning ? "is-panning" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onPointerDown={handlePanStart}
+              onPointerMove={handlePanMove}
+              onPointerUp={handlePanEnd}
+              onPointerCancel={handlePanEnd}
+            >
+              {activeSlide ? (
+                <div
+                  className="stage-frame"
+                  style={{
+                    ["--canvas-ratio" as string]: `${deck.canvas.width / deck.canvas.height}`,
+                    ["--zoom" as string]: zoom,
+                  }}
+                >
+                  <SlideStage
+                    deck={deck}
+                    slide={activeSlide}
+                    slideIndex={activeIndex}
+                    store={store}
+                    selectedIds={state.selectedElementIds}
+                    editingId={editingId}
+                    assetUrls={assetUrls}
+                    onEditingChange={handleEditingChange}
+                  />
+                </div>
+              ) : null}
+            </div>
+          )}
         </main>
 
-        <Inspector store={store} state={state} />
+        <div
+          className="panel-resizer panel-resizer-inspector"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={en.editor.resizeInspector}
+          onPointerDown={(event) => beginPanelResize("inspector", event)}
+        />
+
+        <Inspector
+          store={store}
+          state={state}
+          onCloseMobile={() => setMobileInspectorOpen(false)}
+        />
       </div>
 
       <footer className="editor-statusbar">
@@ -1104,6 +1376,13 @@ function EditorWorkspace({
         <span className="status-sep" aria-hidden="true">·</span>
         <span className="status-selection">{selectionStatus}</span>
         <div className="spacer" />
+        <IconButton
+          className="mobile-inspector-btn"
+          icon="tune"
+          label={en.editor.mobileInspector}
+          tooltip={en.editor.mobileInspector}
+          onClick={() => setMobileInspectorOpen((open) => !open)}
+        />
         <div className="zoom-controls" role="group" aria-label={en.editor.zoomLabel}>
           <IconButton
             icon="zoomOut"
@@ -1140,6 +1419,15 @@ function EditorWorkspace({
         />
       </footer>
 
+      {mobileInspectorOpen ? (
+        <button
+          type="button"
+          className="mobile-sheet-backdrop"
+          aria-label={en.editor.closeInspector}
+          onClick={() => setMobileInspectorOpen(false)}
+        />
+      ) : null}
+
       {previewOpen ? (
         <PreviewDialog
           deck={deck}
@@ -1165,7 +1453,7 @@ function EditorWorkspace({
           x={slideMenu.x}
           y={slideMenu.y}
           onClose={() => setSlideMenu(null)}
-          onDelete={requestDeleteSlide}
+          onDelete={(slideId) => requestDeleteSlides([slideId])}
         />
       ) : null}
 
@@ -1177,20 +1465,24 @@ function EditorWorkspace({
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       <Dialog
-        open={deleteSlideId !== null}
-        title={en.editor.deleteSlide}
-        onClose={() => setDeleteSlideId(null)}
+        open={deleteSlideIds !== null}
+        title={
+          deleteSlideIds
+            ? en.editor.deleteSlidesTitle(deleteSlideIds.length)
+            : en.editor.deleteSlide
+        }
+        onClose={() => setDeleteSlideIds(null)}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDeleteSlideId(null)}>
+            <Button variant="secondary" onClick={() => setDeleteSlideIds(null)}>
               {en.newDeck.cancel}
             </Button>
             <Button
               variant="danger"
               icon="delete"
               onClick={() => {
-                if (deleteSlideId) store.deleteSlide(deleteSlideId);
-                setDeleteSlideId(null);
+                if (deleteSlideIds) store.deleteSlides(deleteSlideIds);
+                setDeleteSlideIds(null);
               }}
             >
               {en.editor.deleteSlide}
@@ -1199,10 +1491,9 @@ function EditorWorkspace({
         }
       >
         <p className="dialog-copy">
-          {en.editor.slideLabel(
-            Math.max(0, deck.slides.findIndex((slide) => slide.id === deleteSlideId)),
-            deck.slides.length,
-          )}
+          {deleteSlideIds
+            ? en.editor.deleteSlidesBody(deleteSlideIds.length)
+            : ""}
         </p>
       </Dialog>
     </div>

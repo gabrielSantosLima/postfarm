@@ -246,6 +246,52 @@ export function createEditorStore(initialDeck: Deck, initialSlide?: string | nul
       if (state.deck.slides.length <= 1) return;
       command((deck) => touchDeck({ ...deck, slides: deck.slides.filter((slide) => slide.id !== slideId) }));
     },
+    deleteSlides(slideIds: string[]): void {
+      const removing = new Set(slideIds);
+      const remaining = state.deck.slides.filter((slide) => !removing.has(slide.id));
+      if (remaining.length === 0 || remaining.length === state.deck.slides.length) return;
+      const activeIndex = state.deck.slides.findIndex((slide) => slide.id === state.activeSlideId);
+      const activeRemoved = removing.has(state.activeSlideId);
+      command((deck) =>
+        touchDeck({ ...deck, slides: deck.slides.filter((slide) => !removing.has(slide.id)) }),
+      );
+      if (activeRemoved) {
+        const nextActive = remaining[Math.min(Math.max(activeIndex, 0), remaining.length - 1)];
+        if (nextActive) {
+          setState({
+            ...state,
+            activeSlideId: nextActive.id,
+            selectedElementIds: [],
+          });
+        }
+      }
+    },
+    duplicateSlides(slideIds: string[]): string[] {
+      const selected = new Set(slideIds);
+      const copies: string[] = [];
+      const slides: Slide[] = [];
+      for (const slide of state.deck.slides) {
+        slides.push(slide);
+        if (!selected.has(slide.id)) continue;
+        const copy: Slide = {
+          id: uid("slide"),
+          elements: structuredClone(slide.elements).map((element) => ({
+            ...element,
+            id: uid("el"),
+          })),
+        };
+        copies.push(copy.id);
+        slides.push(copy);
+      }
+      if (copies.length === 0) return [];
+      command((deck) => touchDeck({ ...deck, slides }));
+      setState({
+        ...state,
+        activeSlideId: copies[0] ?? state.activeSlideId,
+        selectedElementIds: [],
+      });
+      return copies;
+    },
     moveSlide(slideId: string, toIndex: number): void {
       const fromIndex = state.deck.slides.findIndex((slide) => slide.id === slideId);
       if (fromIndex < 0) return;

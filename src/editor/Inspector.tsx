@@ -21,6 +21,7 @@ import type { EditorState, EditorStore } from "./store";
 type InspectorProps = {
   store: EditorStore;
   state: EditorState;
+  onCloseMobile?: () => void;
 };
 
 const LAYOUT_LABELS = {
@@ -970,7 +971,7 @@ function LayersTab({ store, state }: InspectorProps) {
   );
 }
 
-export function Inspector({ store, state }: InspectorProps) {
+export function Inspector({ store, state, onCloseMobile }: InspectorProps) {
   const tabs = [
     ["design", en.editor.designTab, "tune"],
     ["theme", en.editor.themeTab, "palette"],
@@ -979,6 +980,14 @@ export function Inspector({ store, state }: InspectorProps) {
 
   return (
     <aside className="inspector" aria-label="Inspector">
+      <div className="insp-mobile-head">
+        <span>{en.editor.mobileInspector}</span>
+        <IconButton
+          icon="close"
+          label={en.editor.closeInspector}
+          onClick={onCloseMobile}
+        />
+      </div>
       <div className="insp-tabs" role="tablist" aria-label="Inspector sections">
         {tabs.map(([id, label, icon]) => (
           <button

@@ -7,6 +7,8 @@ const DEFAULT_PREFERENCES: Preferences = {
   lastView: "library",
   lastDeckId: null,
   lastSlideByDeck: {},
+  railWidth: 224,
+  inspectorWidth: 300,
   locale: "en",
 };
 
@@ -22,6 +24,14 @@ export function loadPreferences(): Preferences {
         parsed.lastSlideByDeck && typeof parsed.lastSlideByDeck === "object"
           ? parsed.lastSlideByDeck
           : {},
+      railWidth:
+        typeof parsed.railWidth === "number" && Number.isFinite(parsed.railWidth)
+          ? Math.min(Math.max(parsed.railWidth, 180), 340)
+          : DEFAULT_PREFERENCES.railWidth,
+      inspectorWidth:
+        typeof parsed.inspectorWidth === "number" && Number.isFinite(parsed.inspectorWidth)
+          ? Math.min(Math.max(parsed.inspectorWidth, 260), 440)
+          : DEFAULT_PREFERENCES.inspectorWidth,
       locale: "en",
     };
   } catch {
