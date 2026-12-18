@@ -34,9 +34,13 @@ export function CommandPalette({ open, commands, onClose }: CommandPaletteProps)
 
   useEffect(() => {
     if (!open) return;
+    const previousFocus = document.activeElement;
     setQuery("");
     setActiveIndex(0);
     window.setTimeout(() => inputRef.current?.focus(), 0);
+    return () => {
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -89,6 +93,10 @@ export function CommandPalette({ open, commands, onClose }: CommandPaletteProps)
             value={query}
             placeholder="Search or run a command…"
             aria-label="Search commands"
+            aria-controls="command-palette-list"
+            aria-activedescendant={
+              filtered[activeIndex] ? `palette-item-${filtered[activeIndex]?.id}` : undefined
+            }
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
@@ -105,12 +113,20 @@ export function CommandPalette({ open, commands, onClose }: CommandPaletteProps)
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 onClose();
+              } else if (event.key === "Tab") {
+                event.preventDefault();
               }
             }}
           />
           <kbd className="palette-esc">Esc</kbd>
         </div>
-        <div className="palette-list" ref={listRef} role="listbox" aria-label="Commands">
+        <div
+          className="palette-list"
+          id="command-palette-list"
+          ref={listRef}
+          role="listbox"
+          aria-label="Commands"
+        >
           {filtered.length === 0 ? (
             <p className="palette-empty">No commands match “{query}”.</p>
           ) : (
@@ -120,8 +136,10 @@ export function CommandPalette({ open, commands, onClose }: CommandPaletteProps)
                 {group.items.map(({ command, index }) => (
                   <button
                     key={command.id}
+                    id={`palette-item-${command.id}`}
                     type="button"
                     role="option"
+                    tabIndex={-1}
                     aria-selected={index === activeIndex}
                     data-active={index === activeIndex}
                     className="palette-item"

@@ -458,7 +458,8 @@ function mimeMatchesBytes(mime: string, bytes: Uint8Array): boolean {
   return false;
 }
 
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
+async function sha256Hex(bytes: Uint8Array): Promise<string | null> {
+  if (typeof crypto === "undefined" || !crypto.subtle) return null;
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   const digest = await crypto.subtle.digest("SHA-256", copy.buffer);
@@ -497,13 +498,14 @@ export async function exportPostfarmBlob(deck: Deck): Promise<Blob> {
     const ext = extensionForMime(asset.mime);
     const path = `assets/${asset.id}.${ext}`;
     entries[path] = bytes;
+    const digest = await sha256Hex(bytes);
     manifestAssets.push({
       id: asset.id,
       path,
       name: asset.name,
       mime: asset.mime,
       size: bytes.length,
-      sha256: await sha256Hex(bytes),
+      ...(digest ? { sha256: digest } : {}),
     });
   }
   const manifest: PostfarmManifest = {
@@ -566,6 +568,7 @@ export async function importPostfarmBlob(
     }
     if (asset.sha256) {
       const actual = await sha256Hex(bytes);
+      if (!actual) fail("Checksum verification is unavailable in this browser context.");
       if (actual !== asset.sha256) fail(`Asset "${asset.path}" failed its checksum.`);
     }
     const copy = new Uint8Array(bytes.byteLength);

@@ -27,6 +27,8 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<[string, string]> }> 
       ["Confirm text", "Ctrl/Cmd + Enter"],
       ["Cancel text", "Esc"],
       ["Next / previous element", "Tab / Shift + Tab"],
+      ["Layer forward / backward", "Ctrl/Cmd + ] / ["],
+      ["Toggle grid view", "G"],
       ["Cycle slides", "Page Up / Page Down"],
       ["Move slide in rail", "Alt + ↑ / ↓"],
       ["Zoom", "Ctrl/Cmd + wheel / + / −"],

@@ -1,5 +1,5 @@
 import type { AssetRecord, Deck } from "../model/types";
-import { getAsset, putAsset } from "../persistence/assets";
+import { deleteAsset, getAsset, listAssets, putAsset } from "../persistence/assets";
 
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
@@ -101,4 +101,19 @@ export function revokeBlobUrls(urls: Record<string, string>): void {
   for (const url of Object.values(urls)) {
     URL.revokeObjectURL(url);
   }
+}
+
+export async function pruneUnusedAssets(remainingDecks: Deck[]): Promise<number> {
+  const used = new Set<string>();
+  for (const deck of remainingDecks) {
+    for (const id of collectAssetIds(deck)) used.add(id);
+  }
+  const assets = await listAssets();
+  let removed = 0;
+  for (const asset of assets) {
+    if (used.has(asset.id)) continue;
+    await deleteAsset(asset.id);
+    removed += 1;
+  }
+  return removed;
 }

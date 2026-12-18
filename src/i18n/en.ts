@@ -72,6 +72,7 @@ export const en = {
     saved: "Saved",
     saving: "Saving…",
     saveError: "Save failed",
+    loadingDeck: "Loading carousel…",
     slides: "Slides",
     addSlide: "Add slide",
     duplicateSlide: "Duplicate slide",
@@ -255,6 +256,12 @@ export const en = {
     notFoundTitle: "Carousel not found",
     notFoundBody: "It may have been deleted from this browser.",
     backToLibrary: "Back to library",
+  },
+  errors: {
+    title: "Something went wrong",
+    body: "Your decks are still saved in this browser. Reload to continue where you left off.",
+    reload: "Reload Postfarm",
+    goLibrary: "Back to library",
   },
   toast: {
     imageAdded: "Image added.",

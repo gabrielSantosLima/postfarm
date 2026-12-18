@@ -3062,3 +3062,11 @@
     backdrop-filter: blur(2px);
   }
 }
+
+/* Safari backdrop prefix */
+.preview-backdrop,
+.palette-backdrop,
+.library-drop-overlay,
+.rail-item-actions {
+  -webkit-backdrop-filter: blur(8px);
+}

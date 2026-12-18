@@ -25,8 +25,11 @@ export function PreviewDialog({
 
   useEffect(() => {
     previousFocus.current = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     dialogRef.current?.focus();
     return () => {
+      document.body.style.overflow = previousOverflow;
       if (previousFocus.current instanceof HTMLElement) previousFocus.current.focus();
     };
   }, []);
@@ -42,6 +45,25 @@ export function PreviewDialog({
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         setIndex((current) => Math.min(deck.slides.length - 1, current + 1));
+      } else if (event.key === "Tab") {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusable = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((element) => element.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
     document.addEventListener("keydown", handleKeyDown);

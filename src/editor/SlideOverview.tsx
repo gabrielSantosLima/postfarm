@@ -150,7 +150,7 @@ export function SlideOverview({
                 onClick={(event) => onSelectSlide(slide.id, event)}
                 onDoubleClick={() => onOpenSlide(slide.id)}
               >
-                <img src={slideUrls[index]} alt="" draggable={false} />
+                <img src={slideUrls[index]} alt="" draggable={false} loading="lazy" decoding="async" />
                 <span className="overview-number">{String(index + 1).padStart(2, "0")}</span>
                 {selected ? (
                   <span className="overview-check" aria-hidden="true">

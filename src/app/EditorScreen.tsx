@@ -100,9 +100,9 @@ export function EditorScreen({ deckId }: EditorScreenProps) {
   if (state.status === "loading") {
     return (
       <div className="library-page">
-        <div className="library-state" role="status">
+        <div className="library-state" role="status" aria-live="polite">
           <span className="spinner" aria-hidden="true" />
-          <p>{en.editor.saving}</p>
+          <p>{en.editor.loadingDeck}</p>
         </div>
       </div>
     );
@@ -474,6 +474,11 @@ function EditorWorkspace({
       if (!mod && event.key === "?") {
         event.preventDefault();
         setShortcutsOpen(true);
+        return;
+      }
+      if (!mod && key === "g") {
+        event.preventDefault();
+        setOverviewOpen((open) => !open);
         return;
       }
 
@@ -1227,7 +1232,13 @@ function EditorWorkspace({
                         }
                       }}
                     >
-                      <img src={slideUrls[index]} alt="" draggable={false} />
+                      <img
+                        src={slideUrls[index]}
+                        alt=""
+                        draggable={false}
+                        loading={active || Math.abs(index - activeIndex) <= 2 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
                       {multiSelected ? (
                         <span className="rail-check" aria-hidden="true">
                           <Icon name="check" size={12} />
@@ -1374,7 +1385,9 @@ function EditorWorkspace({
         <span className="status-sep" aria-hidden="true">·</span>
         <span>{en.editor.statusSlide(activeIndex, deck.slides.length)}</span>
         <span className="status-sep" aria-hidden="true">·</span>
-        <span className="status-selection">{selectionStatus}</span>
+        <span className="status-selection" aria-live="polite">
+          {selectionStatus}
+        </span>
         <div className="spacer" />
         <IconButton
           className="mobile-inspector-btn"

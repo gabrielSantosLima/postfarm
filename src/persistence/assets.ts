@@ -1,5 +1,9 @@
 import type { AssetRecord } from "../model/types";
-import { STORES, withStore } from "./db";
+import { getAllFromStore, STORES, withStore } from "./db";
+
+export async function listAssets(): Promise<AssetRecord[]> {
+  return getAllFromStore<AssetRecord>(STORES.assets);
+}
 
 export async function putAsset(asset: AssetRecord): Promise<void> {
   await withStore(STORES.assets, "readwrite", (store) => store.put(asset));

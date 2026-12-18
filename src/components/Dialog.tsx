@@ -20,6 +20,8 @@ export function Dialog({ open, title, description, onClose, children, footer }: 
   useEffect(() => {
     if (!open) return;
     previousFocus.current = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const node = dialogRef.current;
     const field = node?.querySelector<HTMLElement>(
       "input:not([type='hidden']):not([type='radio']), select, textarea",
@@ -53,6 +55,7 @@ export function Dialog({ open, title, description, onClose, children, footer }: 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       if (previousFocus.current instanceof HTMLElement) previousFocus.current.focus();
     };
   }, [open, onClose]);

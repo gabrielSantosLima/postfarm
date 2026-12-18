@@ -12,6 +12,7 @@ import {
   collectAssetIds,
   createAssetId,
   loadDeckAssetDataUrls,
+  pruneUnusedAssets,
 } from "../images/repository";
 import { downloadBlob, slugify } from "../lib/download";
 import { uid } from "../lib/id";
@@ -220,6 +221,8 @@ export function LibraryScreen() {
     try {
       await deleteDeck(deck.id);
       await deleteDeckThumbnails(deck.id);
+      const remainingDecks = await listDecks();
+      await pruneUnusedAssets(remainingDecks);
       setDeleteTarget(null);
       showToast(en.toast.deckDeleted, "success");
       await loadLibrary();
@@ -397,7 +400,7 @@ export function LibraryScreen() {
                   onClick={() => navigate({ name: "editor", deckId: deck.id })}
                 >
                   {coverUrl ? (
-                    <img src={coverUrl} alt="" draggable={false} />
+                    <img src={coverUrl} alt="" draggable={false} loading="lazy" decoding="async" />
                   ) : (
                     <span className="deck-cover-empty">
                       <Icon name="slides" size={28} />
