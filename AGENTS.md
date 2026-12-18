@@ -104,3 +104,8 @@ proposal to `docs/skill-proposals/<id>.md` and apply it in the harness repositor
 - Do not add comments that restate the code. Use comments only for non-obvious
   decisions.
 
+## Deploy
+
+- Deploy target: GitHub Pages (`github-pages`).
+- Deploy trigger: on every push to the default branch.
+- Published artifact: `dist`.

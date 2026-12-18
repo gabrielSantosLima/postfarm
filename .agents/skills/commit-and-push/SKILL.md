@@ -108,6 +108,6 @@ tree is clean. Say what was intentionally left uncommitted and why.
 
 ## Boundaries
 
-- This skill never creates tags or releases. Releases use `release-cut`.
+- This skill never creates tags or releases. Releases use `release`.
 - Never commit generated artifacts that the repository ignores.
 - Never commit or push when the user only asked to review changes.

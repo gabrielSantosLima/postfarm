@@ -1,7 +1,7 @@
 {
   "harness": {
     "version": 2,
-    "commit": "ce18f986734c1e1f6a451da72077cee419a6b20f"
+    "commit": "213068fdeb084e44ee1fe0f2c8ac06de2a2456c5"
   },
   "project": {
     "name": "Postfarm",
@@ -46,7 +46,8 @@
   "skills": [
     "commit-and-push",
     "release-summary",
-    "release-cut",
+    "release",
+    "update-harness",
     "github-pages"
   ],
   "skillsSource": {
