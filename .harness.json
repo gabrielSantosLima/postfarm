@@ -39,7 +39,7 @@
     "attachArtifacts": false
   },
   "deploy": {
-    "target": "none",
+    "target": "github-pages",
     "trigger": "on-push",
     "artifact": "dist"
   },
